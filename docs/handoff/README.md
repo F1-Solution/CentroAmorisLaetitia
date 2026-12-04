@@ -75,7 +75,7 @@ Convenzione: `HO-<numero>-<argomento>.md`.
 | HO-065 | [Riavvio di Docker Desktop sulla postazione di sviluppo](HO-065-riavvio-docker-desktop-1F-W5.md) | 1F | ⏳ **da eseguire** — Docker Desktop non parte; verifica della T5b ferma (HO-062…HO-064 riservati alla T6) |
 | HO-066 | [Correzione del firewall e controlli mancanti di HO-062](HO-066-correzione-firewall-e-controlli-1F-W5.md) | 1F | ✅ **eseguito** 2026-11-21 — regola `OpenSSH` tolta; seguito in HO-067 |
 | HO-067 | [Segreti mancanti e aggiornamento di `cloud-init`](HO-067-segreti-mancanti-e-cloud-init-1F-W5.md) | 1F | ⏳ **da eseguire** — sei segreti vuoti nei due file d'ambiente, `cloud-init` da aggiornare a mano; prima della T7 |
-| HO-068 | [Caddy 2.11.9 sull'ingresso del server](HO-068-caddy-2119-sull-ingresso-1F-W5.md) | 1F | 📝 **bozza** — ingresso ricreato con Caddy 2.11.9 (DR-444, DR-446); da eseguire dopo il commit e prima di HO-063 |
+| HO-068 | [Caddy 2.11.9 sull'ingresso del server](HO-068-caddy-2119-sull-ingresso-1F-W5.md) | 1F | ⏳ **da eseguire** dal 2026-11-23 — ingresso ricreato con Caddy 2.11.9 da `41fa537` (DR-444, DR-446); prima di HO-063 |
 
 ## Chiuse nel Round 3 del 2026-09-14
 

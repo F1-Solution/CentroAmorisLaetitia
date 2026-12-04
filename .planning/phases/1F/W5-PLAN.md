@@ -239,7 +239,7 @@ Dopo il secondo round (D300…D305) e la T1.
   mancanti di HO-062 eseguiti. (2026-11-21: emersi sei segreti vuoti e `cloud-init` da aggiornare a mano.)
 - [ ] **HO-067** — i sei segreti mancanti nei due file d'ambiente e `cloud-init` aggiornato tenendo
   la configurazione; prima della T7.
-- [ ] **Caddy 2.11.9 sul server** (DR-444) — dopo il commit dell'aggiornamento, **HO-068** ricrea
+- [ ] **Caddy 2.11.9 sul server** (DR-444) — **HO-068** da eseguire (commit `41fa537`, CI verde): ricrea
   l'ingresso con la nuova immagine; prima di HO-063.
 - [ ] **HO-063** — record DNS dello staging su Aruba (DR-440): solo A, nessun AAAA (DR-441);
   verifica con `Resolve-DnsName`; nome attivato nell'ingresso con la directory ACME di prova.
@@ -368,6 +368,7 @@ Presi il 2026-11-21 in chat, dopo la verifica di HO-056, HO-058 e HO-062.
 | ~~**D330**~~ | Ingresso avviato con Caddy 2.11.7 (DR-420) | **A** acceso senza nomi, 2.11.9 prima di HO-063 · **B** fermato subito | **DR-444**: A |
 | ~~**D331**~~ | PDF del DPA nel repository | **A** resta · **B** tolto · **C** tolto anche dalla cronologia | **DR-445**: A |
 | ~~**D332**~~ | Alti residui in Caddy 2.11.9 (`x/net`, `go-jose/v3`) | **A** accettati come DR-418 · **B** attendere una release corretta · **C** Caddy compilato con `xcaddy` | **DR-446**: A |
+| ~~**D333**~~ | Volumi lasciati dagli e2e con Caddy 2.11.9 | **A** cancellati per nome · **B** tenuti fino alla T7 | **DR-447**: A |
 
 Decisioni della fase che restano fuori da questa wave: D229 (W7), D227 e D230 (W8), D231 (dopo la W9).
 

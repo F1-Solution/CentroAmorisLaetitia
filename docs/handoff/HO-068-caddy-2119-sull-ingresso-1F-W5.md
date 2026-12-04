@@ -1,7 +1,6 @@
 # HO-068 — Caddy 2.11.9 sull'ingresso del server (Fase 1F, W5)
 
-**Stato:** 📝 **bozza** — diventa «da eseguire» dopo il commit e la CI verde dell'aggiornamento a
-Caddy 2.11.9. In quel momento l'agente scrive qui il commit da cui copiare il file (§4.1).
+**Stato:** ⏳ **da eseguire** dal 2026-11-23 — commit `41fa537` con CI verde. Prima di HO-063.
 
 **Scopo:** ricreare l'ingresso comune avviato in HO-062 con l'immagine di Caddy 2.11.9 (DR-444,
 DR-446). Va fatto **prima** di HO-063, che attiva il primo nome. L'ingresso resta senza nomi.
@@ -20,8 +19,8 @@ DR-446). Va fatto **prima** di HO-063, che attiva il primo nome. L'ingresso rest
 
 ## 2. Prerequisiti
 
-- [ ] Commit dell'aggiornamento con CI verde: `<hash>` (lo scrive l'agente).
-- [ ] Repository aggiornato sul PC a quel commit (`git pull`, poi `git rev-parse HEAD`).
+- [x] Commit dell'aggiornamento con CI verde: `41fa537b49951c7b63ba024ac0ba6cd8a85a7673`.
+- [ ] Repository aggiornato sul PC a quel commit o successivo (`git pull`, poi `git log -1 --format=%h -- infra/deploy/ingresso/compose.yml` stampa `41fa537`).
 - [ ] HO-062 e HO-066 eseguiti.
 
 ## 3. Regole di sicurezza
