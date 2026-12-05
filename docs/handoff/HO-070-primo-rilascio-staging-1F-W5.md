@@ -206,6 +206,45 @@ $c = New-Object System.Management.Automation.PSCredential($u, $p)
 
 **Esito atteso:** `robots.txt` con `Disallow: /`; `X-Robots-Tag` con `noindex`; `404` e `404`.
 
+### 10.1 Dove sono utente e password, e come rifarli
+
+`staging.env` contiene l'**utente** (`STAGING_BASIC_AUTH_USER`) e solo l'**hash** bcrypt della
+password (`STAGING_BASIC_AUTH_HASH`): dall'hash la password non si ricava. La password è quella
+digitata in `caddy hash-password` quando hai compilato il file (HO-061 §4, durante HO-062); cercala
+nel gestore di password.
+
+Per leggere l'utente sul server, senza incollarlo all'agente:
+
+```bash
+sudo grep '^STAGING_BASIC_AUTH_USER=' /opt/amoris/segreti/staging.env
+```
+
+Se la password non c'è più, fanne una nuova:
+
+1. **[server]** Genera l'hash con l'immagine di Caddy già presente sul server (nessun download).
+   Digita due volte la password nuova, poi salvala nel gestore di password:
+
+   ```bash
+   sudo docker run --rm -it --pull never caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 caddy hash-password
+   ```
+
+2. **[server]** Apri il file e sostituisci il valore di `STAGING_BASIC_AUTH_HASH` con l'hash
+   stampato, **tra apici singoli** (contiene `$`):
+
+   ```bash
+   sudo nano /opt/amoris/segreti/staging.env
+   ```
+
+3. **[server]** Ricrea il solo Caddy dello staging:
+
+   ```bash
+   R=$(sudo readlink -f /opt/amoris/rilasci/staging/corrente)
+   sudo docker compose -f $R/infra/deploy/compose.yml --env-file /opt/amoris/segreti/staging.env --env-file $R/rilascio.env up -d --wait --no-deps caddy
+   sudo stat -c '%U:%G %a' /opt/amoris/segreti/staging.env
+   ```
+
+   **Esito atteso:** `caddy` ricreato e `healthy`; `root:deploy 640`.
+
 ## 11. Come segnalare il completamento
 
 Scrivi all'agente un messaggio come questo, **e salvalo** prima di inviarlo:
@@ -229,3 +268,9 @@ Data: <data>
 fallito al passo «Rilascio sul server» con `Permission denied (publickey)` per `deploy`. Controlli,
 immagini e chiave dell'host erano a posto; sul server non è cambiato nulla. La chiave si rifà con
 HO-071, poi il §5 si ripete.
+
+2026-12-05, §5, secondo tentativo dopo HO-071 (conferma «Confermo di nuovo il rilascio dello
+staging»): run 47494404956 **verde**, tutti i passi riusciti. Controllo dell'agente dal PC con il
+certificato di prova (`-k`): HTTP 308; `/`, `/robots.txt`, `/health/live/`, `/api/openapi.json` e
+`/api/health/ready` rispondono 401 con `WWW-Authenticate: Basic`, come vuole DR-375. Restano il §6
+sul server e il §7.

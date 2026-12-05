@@ -1,6 +1,6 @@
 # HO-071 — Chiave di rilascio rifatta con caricamento esatto (Fase 1F, W5, T7)
 
-**Stato:** ⏳ **da eseguire** dal 2026-12-05. Serve per ripetere il §5 di HO-070.
+**Stato:** ✅ **eseguito** il 2026-12-05 (§5); il rilascio ripetuto è riuscito.
 
 **Perché:** il 2026-12-05 il primo rilascio sullo staging (run 47493392872) si è fermato al passo
 «Rilascio sul server» con `deploy@<IPv4>: Permission denied (publickey)`. La chiave dell'host è
@@ -119,4 +119,7 @@ Passo 6: RILASCIO_SSH_KEY aggiornato: sì
 
 ## 5. Esito
 
-Da compilare dopo la segnalazione.
+2026-12-05: nessuna passphrase (codice 0); una riga sul server con la stessa impronta del PC;
+prova del comando forzato con uscita 64; segreto aggiornato alle 07:28 UTC (controllato dall'agente).
+Rilascio dello staging ripetuto: run 47494404956 verde. La causa del primo rifiuto resta fra le tre
+ipotesi; la chiave privata sul PC si può ora cancellare (passo 7).
