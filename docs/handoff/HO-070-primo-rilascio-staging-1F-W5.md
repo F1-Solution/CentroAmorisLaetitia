@@ -1,7 +1,6 @@
 # HO-070 — Primo rilascio sullo staging e certificato vero (Fase 1F, W5, T7)
 
-**Stato:** ⏳ **da eseguire** dal 2026-12-05. Contiene un **deploy** (§5) e un **cambio di
-certificato** (§7): ognuno richiede la tua conferma puntuale in chat (§4).
+**Stato:** ✅ **eseguito** il 2026-12-05 (§12), con le due conferme in chat.
 
 **Scopo:** avviare lo staging sul server con il candidato del primo rilascio, il commit
 `41fa537b49951c7b63ba024ac0ba6cd8a85a7673` (Caddy 2.11.9, DR-420), e passare l'ingresso dalla
@@ -245,6 +244,26 @@ Se la password non c'è più, fanne una nuova:
 
    **Esito atteso:** `caddy` ricreato e `healthy`; `root:deploy 640`.
 
+### 10.2 Cambiare solo l'utente
+
+L'hash bcrypt copre **solo la password**: per correggere l'utente basta cambiare
+`STAGING_BASIC_AUTH_USER`, senza rifare l'hash. Il valore si cambia **solo in `staging.env`**: in
+`production.env` la chiave resta vuota (HO-067 §4).
+
+1. **[server]** Correggi il valore di `STAGING_BASIC_AUTH_USER` e salva. Non toccare
+   `STAGING_BASIC_AUTH_HASH`:
+
+   ```bash
+   sudo nano /opt/amoris/segreti/staging.env
+   ```
+
+2. **[server]** Caddy legge l'utente solo quando nasce: ricrealo con il passo 3 del §10.1. Lo
+   staging resta irraggiungibile per pochi secondi; gli altri servizi non si fermano.
+
+3. **[PC]** Ripeti il §10 con l'utente nuovo, poi aggiorna la voce nel gestore di password.
+
+   **Esito atteso:** come il §10. Con l'utente vecchio la risposta diventa `401`.
+
 ## 11. Come segnalare il completamento
 
 Scrivi all'agente un messaggio come questo, **e salvalo** prima di inviarlo:
@@ -274,3 +293,17 @@ staging»): run 47494404956 **verde**, tutti i passi riusciti. Controllo dell'ag
 certificato di prova (`-k`): HTTP 308; `/`, `/robots.txt`, `/health/live/`, `/api/openapi.json` e
 `/api/health/ready` rispondono 401 con `WWW-Authenticate: Basic`, come vuole DR-375. Restano il §6
 sul server e il §7.
+
+2026-12-05, §6, §7 e §10 (segnalazione dell'utente; conferma «Confermo il certificato vero»):
+
+- §6: rilascio in uso `41fa537…`; `admin`, `api`, `caddy`, `db`, `objects`, `scrub` e `web`
+  `running healthy`; `db-init` e `objects-init` usciti con 0; `health/ready` 200 dall'interno;
+  registro `20261205T073055Z-41fa537….log` senza «pool overlaps»;
+- §7: directory di prova prima (1), directory vera e nome della produzione vuoto dopo (1 e 1);
+  certificato ottenuto (1); HTTP 308, `robots.txt` senza password 401;
+- §10: `robots.txt` con `User-agent: *` e `Disallow: /`; `X-Robots-Tag: noindex, nofollow`;
+  `/api/openapi.json` e `/api/health/ready` 404.
+
+Ricontrollo dell'agente dal PC, senza `-k`: certificato verificato da Windows, emesso da Let's
+Encrypt (intermedio `YE1`) per `staging.centroamorislaetitia.it`, scadenza 2027-03-05; `robots.txt`
+401. Copia del §7.6 cancellata (segnalato il 2026-12-05). §10 ripetuto con lo stesso esito; per il §10.2 non è stato riportato il `401` con l'utente vecchio.

@@ -61,7 +61,7 @@
 <main>
   <h1>Stato delle fasi</h1>
   <p class="sub">Centro per la Famiglia Amoris Laetitia · aggiornato il <strong>2026-12-05</strong> ·
-    ultimo commit <code>48cf948</code> · fonti: <code>ROADMAP.md</code>, <code>PROGRESS.md</code>,
+    ultimo commit <code>1bbeb07</code> · fonti: <code>ROADMAP.md</code>, <code>PROGRESS.md</code>,
     <code>.planning/phases/1F/W5-PLAN.md</code></p>
 
   <div class="gate"><strong>Gate pre-gestionale: non superato.</strong> 14 condizioni su 15 soddisfatte.
@@ -95,8 +95,8 @@
       <tr class="sub2" data-done><td>T0–T5c</td><td>Ingresso comune, rilascio, scansioni, correzioni del riesame</td><td><span class="s ok">completate</span></td><td><code>f4f8803</code></td></tr>
       <tr class="sub2" data-done><td>Caddy 2.11.9</td><td>Aggiornamento nel codice; 4 suite e e2e 71/71</td><td><span class="s ok">completato</span></td><td><code>41fa537</code>, DR-446</td></tr>
       <tr class="sub2" data-done><td>T6</td><td>Server, DNS e GitHub (handoff)</td><td><span class="s ok">completata</span></td><td>2026-12-05, vedi sotto</td></tr>
-      <tr class="sub2"><td>T7</td><td>Primo rilascio sullo staging e certificato vero</td><td><span class="s run">in corso</span></td><td><a href="handoff/HO-070-primo-rilascio-staging-1F-W5.md">HO-070</a>, due conferme</td></tr>
-      <tr class="sub2"><td>T8</td><td>Produzione non pubblicata, chiavi e backup</td><td><span class="s wait">in attesa</span></td><td>conferme puntuali</td></tr>
+      <tr class="sub2" data-done><td>T7</td><td>Primo rilascio sullo staging e certificato vero</td><td><span class="s ok">completata</span></td><td>2026-12-05, run 47494404956</td></tr>
+      <tr class="sub2"><td>T8</td><td>Produzione non pubblicata, chiavi e backup</td><td><span class="s run">prossima</span></td><td>conferme puntuali</td></tr>
       <tr class="sub2"><td>T9</td><td>Dati sintetici, ripristino sul server e prove</td><td><span class="s wait">in attesa</span></td><td></td></tr>
       <tr class="sub2"><td>T10</td><td>Documenti, audit e chiusura della W5</td><td><span class="s wait">in attesa</span></td><td></td></tr>
       <tr class="sub1"><td>1F-W6</td><td>Moduli, email e privacy</td><td><span class="s wait">in attesa</span></td><td>dopo il parere MI-06</td></tr>
@@ -119,7 +119,7 @@
   </table>
   </div>
 
-  <h2>1F-W5 T6 e T7 — handoff del server</h2>
+  <h2>1F-W5 — handoff del server</h2>
   <div class="wrap">
   <table>
     <thead><tr><th>Handoff</th><th>Contenuto</th><th>Stato</th></tr></thead>
@@ -133,7 +133,8 @@
       <tr data-done><td><a href="handoff/HO-064-github-per-il-rilascio-1F-W5.md">HO-064</a></td><td>GitHub per il rilascio</td><td><span class="s ok">eseguito</span> 2026-12-05 con HO-069</td></tr>
       <tr data-done><td><a href="handoff/HO-069-ricontrollo-ho064-ho067-1F-W5.md">HO-069</a></td><td>Ricontrollo di HO-067 e completamento di HO-064</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
       <tr data-done><td><a href="handoff/HO-063-dns-dello-staging-1F-W5.md">HO-063</a></td><td>Record DNS dello staging, certificato di prova</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
-      <tr><td><a href="handoff/HO-070-primo-rilascio-staging-1F-W5.md">HO-070</a></td><td>Primo rilascio sullo staging e certificato vero (T7)</td><td><span class="s run">in corso</span> rilascio verde; restano §6 e §7</td></tr>
+      <tr data-done><td><a href="handoff/HO-070-primo-rilascio-staging-1F-W5.md">HO-070</a></td><td>Primo rilascio sullo staging e certificato vero (T7)</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
+      <tr><td><a href="handoff/HO-072-rilascio-produzione-non-pubblicata-1F-W5.md">HO-072</a></td><td>Rilascio della produzione non pubblicata (T8)</td><td><span class="s run">da eseguire</span> con conferma</td></tr>
       <tr data-done><td><a href="handoff/HO-071-chiave-di-rilascio-rifatta-1F-W5.md">HO-071</a></td><td>Chiave di rilascio rifatta con caricamento esatto</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
     </tbody>
   </table>
@@ -144,10 +145,9 @@
   <table>
     <thead><tr><th>#</th><th>Azione</th><th>Dove</th><th>Blocca</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td>Cancellare la chiave privata dal PC (HO-071 passo 7)</td><td><a href="handoff/HO-071-chiave-di-rilascio-rifatta-1F-W5.md">HO-071</a></td><td>—</td></tr>
-      <tr><td>2</td><td>Eseguire le verifiche sul server (§6), poi «Confermo il certificato vero» e il §7; <strong>salvare la segnalazione</strong></td><td><a href="handoff/HO-070-primo-rilascio-staging-1F-W5.md">HO-070</a> §6–§7</td><td>T7, T8</td></tr>
-      <tr><td>3</td><td>Confermare il commit dei documenti di questo round</td><td>chat</td><td>—</td></tr>
-      <tr><td>4</td><td>Dire al professionista della verifica privacy che il server è in Repubblica Ceca (DR-443); ottenere le risposte scritte alle 13 domande</td><td><a href="handoff/HO-054-incarico-verifica-privacy-MI-06.md">HO-054</a></td><td>1F-W6</td></tr>
+      <tr><td>1</td><td>Fare le verifiche sul server dopo il rilascio (in corso); <strong>salvare la segnalazione</strong></td><td><a href="handoff/HO-072-rilascio-produzione-non-pubblicata-1F-W5.md">HO-072</a></td><td>T8</td></tr>
+      <tr><td>2</td><td>Confermare il commit dei documenti di questo round</td><td>chat</td><td>—</td></tr>
+      <tr><td>3</td><td>Dire al professionista della verifica privacy che il server è in Repubblica Ceca (DR-443); ottenere le risposte scritte alle 13 domande</td><td><a href="handoff/HO-054-incarico-verifica-privacy-MI-06.md">HO-054</a></td><td>1F-W6</td></tr>
       <tr class="muted"><td>poi</td><td>Decisioni D229 (PDF importati), D227 (sonda esterna), D230 (finestra del passaggio)</td><td>chat, quando le formulo</td><td>1F-W7, 1F-W8</td></tr>
     </tbody>
   </table>

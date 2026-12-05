@@ -254,20 +254,20 @@ Dopo il secondo round (D300…D305) e la T1.
 ### T7 — Primo rilascio sullo staging (conferma puntuale)
 
 - [x] Prerequisito (DR-420): Caddy 2.11.9 adottato e committato, CI verde (`41fa537`, run 45138699319).
-- [ ] **HO-070** — rilascio del candidato `41fa537` sullo staging, verifiche sul server e certificato
+- [x] **HO-070** — rilascio del candidato `41fa537` sullo staging, verifiche sul server e certificato
   vero; due conferme puntuali. (2026-12-05: primo avvio, run 47493392872, rifiutato da SSH;
-  chiave rifatta con **HO-071**; secondo avvio, run 47494404956, verde. Restano §6 e §7.)
-- [ ] Avvio del workflow con il candidato e `staging`, su conferma. `db-init` e `objects-init`
+  chiave rifatta con **HO-071**; secondo avvio, run 47494404956, verde; verifiche e certificato vero il 2026-12-05.)
+- [x] Avvio del workflow con il candidato e `staging`, su conferma. `db-init` e `objects-init`
   escono con 0; **nessuna migrazione**: lo schema arriva con il ripristino della T9 (il ripristino
   rifiuta un database con tabelle).
-- [ ] Verifiche d'infrastruttura: HTTP verso HTTPS, certificato valido, 401 senza password,
+- [x] Verifiche d'infrastruttura: HTTP verso HTTPS, certificato valido, 401 senza password,
   `robots.txt` e `X-Robots-Tag`, 404 su `/api/openapi.json` e `/api/health*`, salute interna
   (README §4), nessun «pool overlaps».
 
 ### T8 — Produzione non pubblicata, chiavi e backup (conferme puntuali)
 
 - [ ] Rilascio dello **stesso** candidato in `production`, non pubblicata: l'ingresso non instrada il
-  suo nome fino alla W8. Stessa build già passata sullo staging (`deployment-gate`).
+  suo nome fino alla W8. Stessa build già passata sullo staging (`deployment-gate`). Con **HO-072**.
 - [ ] HO-059, rivisto per DR-438 (sotto-account, istantanee): chiavi, `known_hosts`, `init`, due copie
   cifrate, verbale.
 - [ ] HO-061 §5 (esiti di `db-init` e `objects-init`), §6 (firewall di `backup-out` con un'uscita
