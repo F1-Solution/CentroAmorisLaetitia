@@ -1,6 +1,6 @@
 # HO-068 — Caddy 2.11.9 sull'ingresso del server (Fase 1F, W5)
 
-**Stato:** ⏳ **da eseguire** dal 2026-11-23 — commit `41fa537` con CI verde. Prima di HO-063.
+**Stato:** ✅ **eseguito** il 2026-12-04 — commit `41fa537`. HO-063 si può eseguire.
 
 **Scopo:** ricreare l'ingresso comune avviato in HO-062 con l'immagine di Caddy 2.11.9 (DR-444,
 DR-446). Va fatto **prima** di HO-063, che attiva il primo nome. L'ingresso resta senza nomi.
@@ -122,4 +122,16 @@ Porte dall'esterno: <uscita del §5.4>
 
 ## 8. Esito
 
-Da compilare dopo la segnalazione.
+Segnalato dall'utente il 2026-12-04: **eseguito**.
+
+- Impronta del file copiato: `079e92ac…87b3c`, uguale sul PC e sul server. L'agente l'ha
+  ricalcolata sul file del commit `41fa537`: coincide. Il `grep` del digest stampa `1`.
+  Nella segnalazione la riga «Commit del file» riporta l'impronta invece dell'hash: non cambia
+  l'esito.
+- `ps`: `caddy:2.11.9-alpine@sha256:003a9780…` `Up (healthy)`; `caddy version` `v2.11.9`.
+- Reti invariate: `amoris-ingresso-production` 10.77.88.0/24, `amoris-ingresso-staging`
+  10.77.89.0/24.
+- Immagine 2.11.7 rimossa.
+- Porte dall'esterno: `True` solo per la 22, `False` per 80, 443, 2019, 2020, 3000, 5432 e 9000.
+  Su 80 e 443 è l'esito atteso dal §5.4: senza nessun nome configurato Caddy non si mette in
+  ascolto su quelle porte. Cambia con HO-063.

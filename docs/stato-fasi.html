@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stato delle fasi</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --card: #ffffff; --ink: #1f2328; --muted: #5d636b; --line: #dedad2;
+    --ok: #1d7a46; --ok-bg: #e5f4ea; --run: #8a5a00; --run-bg: #fdf1d8;
+    --wait: #4b5563; --wait-bg: #eceef1; --stop: #a3261c; --stop-bg: #fbe6e3;
+    --warn: #9a4b00; --warn-bg: #fde9d6; --link: #0b5cad;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171a; --card: #1e2125; --ink: #e8e6e1; --muted: #a2a8b0; --line: #33373d;
+      --ok: #6fd39a; --ok-bg: #173826; --run: #f0c063; --run-bg: #3a2e12;
+      --wait: #b9c0c9; --wait-bg: #2a2e34; --stop: #ff8f84; --stop-bg: #3e1d1a;
+      --warn: #ffb36b; --warn-bg: #3d2914; --link: #7ab8ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 32px 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .gate { background: var(--stop-bg); border: 1px solid var(--stop); border-radius: 8px;
+          padding: 12px 14px; margin-bottom: 16px; }
+  .gate strong { color: var(--stop); }
+  .toggle { display: inline-flex; gap: 8px; align-items: center; background: var(--card);
+            border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer;
+            user-select: none; }
+  .toggle input { width: 18px; height: 18px; margin: 0; }
+  .wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line);
+          border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; min-width: 620px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 12px;
+           border-bottom: 1px solid var(--line); }
+  th { font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  tr.sub1 td:first-child { padding-left: 30px; }
+  tr.sub2 td:first-child { padding-left: 50px; }
+  tr.group td { background: var(--wait-bg); font-weight: 600; }
+  .s { display: inline-block; white-space: nowrap; border-radius: 999px; padding: 1px 9px;
+       font-size: .82rem; font-weight: 600; }
+  .ok { color: var(--ok); background: var(--ok-bg); }
+  .run { color: var(--run); background: var(--run-bg); }
+  .wait { color: var(--wait); background: var(--wait-bg); }
+  .stop { color: var(--stop); background: var(--stop-bg); }
+  .warn { color: var(--warn); background: var(--warn-bg); }
+  .muted { color: var(--muted); }
+  a { color: var(--link); }
+  code { font-size: .88em; }
+  body.hide-done tr[data-done] { display: none; }
+  ol.actions { margin: 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Stato delle fasi</h1>
+  <p class="sub">Centro per la Famiglia Amoris Laetitia · aggiornato il <strong>2026-12-04</strong> ·
+    ultimo commit <code>143f1af</code> · fonti: <code>ROADMAP.md</code>, <code>PROGRESS.md</code>,
+    <code>.planning/phases/1F/W5-PLAN.md</code></p>
+
+  <div class="gate"><strong>Gate pre-gestionale: non superato.</strong> 14 condizioni su 15 soddisfatte.
+    Manca la 15: deploy su staging e produzione verificati, con il rientro provato (Fase 1F).
+    Finché il gate è chiuso nessuna fase gestionale si pianifica.</div>
+
+  <label class="toggle"><input type="checkbox" id="showDone" checked> Mostra le fasi completate</label>
+
+  <h2>Fasi</h2>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>Fase</th><th>Contenuto</th><th>Stato</th><th>Evidenza</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="4">M0 — Discovery</td></tr>
+      <tr data-done><td>0</td><td>Discovery e requisiti consolidati</td><td><span class="s ok">approvata</span></td><td>2026-09-13</td></tr>
+
+      <tr class="group"><td colspan="4">M1 — Migrazione pixel-perfect in produzione</td></tr>
+      <tr data-done><td>1A</td><td>Audit WordPress in sola lettura</td><td><span class="s ok">completata</span></td><td>2026-09-13</td></tr>
+      <tr data-done><td>1B</td><td>Architettura, ADR, schema, piano</td><td><span class="s ok">approvata</span></td><td>2026-09-14</td></tr>
+      <tr data-done><td>1C</td><td>Fondazione locale: monorepo, Compose, CI</td><td><span class="s ok">approvata</span></td><td>2026-09-15</td></tr>
+      <tr data-done><td>1D</td><td>Importer e CMS minimo</td><td><span class="s ok">approvata</span></td><td>2026-10-09, DR-103</td></tr>
+      <tr data-done><td>1E</td><td>Ricostruzione React e parità visiva</td><td><span class="s ok">approvata</span></td><td>2026-10-19, DR-211</td></tr>
+      <tr data-done><td>1G</td><td>Collaudo redazionale del CMS</td><td><span class="s ok">approvata</span></td><td>2026-11-02, DR-348</td></tr>
+      <tr><td>1F</td><td>Staging e produzione</td><td><span class="s run">in corso</span></td><td>piano approvato 2026-10-31, DR-337</td></tr>
+      <tr class="sub1" data-done><td>1F-W0</td><td>Pianificazione</td><td><span class="s ok">completata</span></td><td>2026-11-03</td></tr>
+      <tr class="sub1" data-done><td>1F-W1</td><td>Residui della 1G</td><td><span class="s ok">completata</span></td><td>2026-11-04</td></tr>
+      <tr class="sub1" data-done><td>1F-W2</td><td>Immagini e Compose di produzione</td><td><span class="s ok">completata</span></td><td>2026-11-06</td></tr>
+      <tr class="sub1" data-done><td>1F-W3</td><td>Backup e ripristino</td><td><span class="s ok">completata</span></td><td>2026-11-07</td></tr>
+      <tr class="sub1" data-done><td>1F-W4</td><td>Security review</td><td><span class="s ok">completata</span></td><td>2026-11-09</td></tr>
+      <tr class="sub1"><td>1F-W5</td><td>Server e staging</td><td><span class="s run">in corso</span></td><td></td></tr>
+      <tr class="sub2" data-done><td>T0–T5c</td><td>Ingresso comune, rilascio, scansioni, correzioni del riesame</td><td><span class="s ok">completate</span></td><td><code>f4f8803</code></td></tr>
+      <tr class="sub2" data-done><td>Caddy 2.11.9</td><td>Aggiornamento nel codice; 4 suite e e2e 71/71</td><td><span class="s ok">completato</span></td><td><code>41fa537</code>, DR-446</td></tr>
+      <tr class="sub2"><td>T6</td><td>Server, DNS e GitHub (handoff)</td><td><span class="s run">in corso</span></td><td>vedi sotto</td></tr>
+      <tr class="sub2"><td>T7</td><td>Primo rilascio sullo staging</td><td><span class="s wait">in attesa</span></td><td>dopo la T6, conferma puntuale</td></tr>
+      <tr class="sub2"><td>T8</td><td>Produzione non pubblicata, chiavi e backup</td><td><span class="s wait">in attesa</span></td><td>conferme puntuali</td></tr>
+      <tr class="sub2"><td>T9</td><td>Dati sintetici, ripristino sul server e prove</td><td><span class="s wait">in attesa</span></td><td></td></tr>
+      <tr class="sub2"><td>T10</td><td>Documenti, audit e chiusura della W5</td><td><span class="s wait">in attesa</span></td><td></td></tr>
+      <tr class="sub1"><td>1F-W6</td><td>Moduli, email e privacy</td><td><span class="s wait">in attesa</span></td><td>dopo il parere MI-06</td></tr>
+      <tr class="sub1"><td>1F-W7</td><td>Contenuti e prove sullo staging</td><td><span class="s wait">in attesa</span></td><td>decisione D229 prima</td></tr>
+      <tr class="sub1"><td>1F-W8</td><td>Rilascio in produzione</td><td><span class="s wait">in attesa</span></td><td>decisioni D227 e D230 prima</td></tr>
+      <tr class="sub1"><td>1F-W9</td><td>Audit e chiusura della 1F: il gate si chiude qui</td><td><span class="s wait">in attesa</span></td><td></td></tr>
+
+      <tr class="group"><td colspan="4">M2 — Gestionale del consultorio (aree dei requisiti, ordine e fasi da definire dopo il gate)</td></tr>
+      <tr><td>—</td><td>Utenti, soci, ruoli, anagrafica e profilo</td><td><span class="s stop">bloccata dal gate</span></td><td>requisiti §2, §4</td></tr>
+      <tr><td>—</td><td>Consultorio, appuntamenti, consulenze, stanze</td><td><span class="s stop">bloccata dal gate</span></td><td>requisiti §5</td></tr>
+      <tr><td>—</td><td>Corsi, eventi, iscrizioni, quote, presenze, supervisione, form builder</td><td><span class="s stop">bloccata dal gate</span></td><td>requisiti §6</td></tr>
+      <tr><td>—</td><td>Documentazione e documenti</td><td><span class="s stop">bloccata dal gate</span></td><td>requisiti §7</td></tr>
+      <tr><td>—</td><td>Comunicazioni: email, WhatsApp, newsletter, social</td><td><span class="s stop">bloccata dal gate</span></td><td>requisiti §8</td></tr>
+      <tr><td>—</td><td>Pagamenti</td><td><span class="s stop">bloccata dal gate</span></td><td>requisiti §9</td></tr>
+      <tr><td>—</td><td>Contabilità, prima nota, movimenti bancari, rendiconti RUNTS</td><td><span class="s stop">bloccata dal gate</span></td><td>requisiti §10</td></tr>
+      <tr><td>—</td><td>Social, statistiche, analytics e SEO evoluta</td><td><span class="s stop">bloccata dal gate</span></td><td>requisiti §11</td></tr>
+      <tr><td>—</td><td>PWA installabile, al posto dell'app nativa</td><td><span class="s stop">bloccata dal gate</span></td><td>ROADMAP</td></tr>
+      <tr><td>—</td><td>Hardening, disaster recovery, manuali e formazione</td><td><span class="s stop">bloccata dal gate</span></td><td>requisiti §12, §13</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>1F-W5 T6 — handoff del server</h2>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>Handoff</th><th>Contenuto</th><th>Stato</th></tr></thead>
+    <tbody>
+      <tr data-done><td><a href="handoff/HO-056-acquisto-server-aruba-1F.md">HO-056</a></td><td>Acquisto del server Aruba</td><td><span class="s ok">eseguito</span> data center CZ-1 (DR-443)</td></tr>
+      <tr data-done><td><a href="handoff/HO-058-acquisto-storage-box-hetzner-1F.md">HO-058</a></td><td>Storage Box Hetzner e DPA</td><td><span class="s ok">eseguito</span></td></tr>
+      <tr data-done><td><a href="handoff/HO-062-indurimento-e-impianto-del-server-1F-W5.md">HO-062</a></td><td>Indurimento e impianto del server</td><td><span class="s ok">eseguito</span> con riserve chiuse da HO-066</td></tr>
+      <tr data-done><td><a href="handoff/HO-066-correzione-firewall-e-controlli-1F-W5.md">HO-066</a></td><td>Correzione del firewall e controlli</td><td><span class="s ok">eseguito</span></td></tr>
+      <tr data-done><td><a href="handoff/HO-068-caddy-2119-sull-ingresso-1F-W5.md">HO-068</a></td><td>Caddy 2.11.9 sull'ingresso</td><td><span class="s ok">eseguito</span> 2026-12-04</td></tr>
+      <tr><td><a href="handoff/HO-067-segreti-mancanti-e-cloud-init-1F-W5.md">HO-067</a></td><td>Segreti mancanti e <code>cloud-init</code></td><td><span class="s warn">da ricontrollare</span> con HO-069 §4</td></tr>
+      <tr><td><a href="handoff/HO-064-github-per-il-rilascio-1F-W5.md">HO-064</a></td><td>GitHub per il rilascio</td><td><span class="s warn">da completare</span> su GitHub mancano segreto, variabili e pinning</td></tr>
+      <tr><td><a href="handoff/HO-069-ricontrollo-ho064-ho067-1F-W5.md">HO-069</a></td><td>Ricontrollo di HO-067 e completamento di HO-064</td><td><span class="s run">da eseguire</span></td></tr>
+      <tr><td><a href="handoff/HO-063-dns-dello-staging-1F-W5.md">HO-063</a></td><td>Record DNS dello staging, certificato di prova</td><td><span class="s run">da eseguire</span> con conferma</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Cosa mi aspetto da te</h2>
+  <div class="wrap">
+  <table>
+    <thead><tr><th>#</th><th>Azione</th><th>Dove</th><th>Blocca</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Eseguire HO-069 e <strong>salvare la segnalazione</strong></td><td><a href="handoff/HO-069-ricontrollo-ho064-ho067-1F-W5.md">HO-069</a></td><td>T7</td></tr>
+      <tr><td>2</td><td>Scrivere «Confermo HO-063», poi eseguirlo (modifica DNS)</td><td><a href="handoff/HO-063-dns-dello-staging-1F-W5.md">HO-063</a></td><td>T7</td></tr>
+      <tr><td>3</td><td>Rispondere a D334: grilling delle fasi gestionali prima o dopo il gate</td><td>chat</td><td>grilling</td></tr>
+      <tr><td>4</td><td>Confermare il commit dei documenti di questo round</td><td>chat</td><td>—</td></tr>
+      <tr><td>5</td><td>Dire al professionista della verifica privacy che il server è in Repubblica Ceca (DR-443); ottenere le risposte scritte alle 13 domande</td><td><a href="handoff/HO-054-incarico-verifica-privacy-MI-06.md">HO-054</a></td><td>1F-W6</td></tr>
+      <tr class="muted"><td>poi</td><td>Decisioni D229 (PDF importati), D227 (sonda esterna), D230 (finestra del passaggio)</td><td>chat, quando le formulo</td><td>1F-W7, 1F-W8</td></tr>
+    </tbody>
+  </table>
+  </div>
+</main>
+<script>
+  (function () {
+    var box = document.getElementById('showDone');
+    var key = 'amoris-stato-fasi-mostra-completate';
+    try { var v = localStorage.getItem(key); if (v !== null) box.checked = v === '1'; } catch (e) {}
+    function apply() {
+      document.body.classList.toggle('hide-done', !box.checked);
+      try { localStorage.setItem(key, box.checked ? '1' : '0'); } catch (e) {}
+    }
+    box.addEventListener('change', apply);
+    apply();
+  })();
+</script>
+</body>
+</html>

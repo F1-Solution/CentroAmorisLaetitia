@@ -1,7 +1,7 @@
 # HO-064 — GitHub per il rilascio: chiave, `known_hosts` e impostazioni di Actions (Fase 1F, W5)
 
-**Stato:** ⏳ **da eseguire** dal 2026-11-21 (HO-062 e HO-066 eseguiti). Non dipende da HO-063, da
-HO-067 né da Caddy 2.11.9: si può fare subito.
+**Stato:** ⚠️ **da completare** — segnalato come fatto il 2026-12-04 senza segnalazione salvata; su
+GitHub mancano segreto, variabili e `sha_pinning_required` (§12). Si completa con HO-069.
 
 **Scopo:** dare al workflow «Rilascio» (`.github/workflows/rilascio.yml`) ciò che gli serve per
 raggiungere il server, e indurire le impostazioni di GitHub Actions del repository
@@ -236,4 +236,7 @@ Differenze fra i nomi di questo documento e l'interfaccia: <elenco o «nessuna»
 
 ## 12. Esito
 
-Da compilare dopo la segnalazione.
+2026-12-04: l'utente lo dà per eseguito, ma la segnalazione non è stata salvata. L'agente ha
+controllato con `gh api`: i pacchetti GHCR (§8) e i permessi predefiniti (§7.2) sono a posto.
+Mancano invece il segreto `RILASCIO_SSH_KEY`, le variabili `RILASCIO_HOST` e
+`RILASCIO_KNOWN_HOSTS` e `sha_pinning_required: true`. I §5–§7 si rifanno con HO-069.

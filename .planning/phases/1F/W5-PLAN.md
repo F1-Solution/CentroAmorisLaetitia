@@ -238,15 +238,17 @@ Dopo il secondo round (D300…D305) e la T1.
 - [x] **HO-066** — regola `OpenSSH` di `ufw` che scavalcava il limite sulla 22 tolta; controlli
   mancanti di HO-062 eseguiti. (2026-11-21: emersi sei segreti vuoti e `cloud-init` da aggiornare a mano.)
 - [ ] **HO-067** — i sei segreti mancanti nei due file d'ambiente e `cloud-init` aggiornato tenendo
-  la configurazione; prima della T7.
-- [ ] **Caddy 2.11.9 sul server** (DR-444) — **HO-068** da eseguire (commit `41fa537`, CI verde): ricrea
-  l'ingresso con la nuova immagine; prima di HO-063.
+  la configurazione; prima della T7. (2026-12-04: dato per eseguito senza segnalazione; ricontrollo
+  con **HO-069** §4.)
+- [x] **Caddy 2.11.9 sul server** (DR-444) — **HO-068** eseguito il 2026-12-04 dal commit `41fa537`:
+  ingresso `healthy` con `v2.11.9`, reti invariate, 2.11.7 rimossa, porte esterne come prima.
 - [ ] **HO-063** — record DNS dello staging su Aruba (DR-440): solo A, nessun AAAA (DR-441);
   verifica con `Resolve-DnsName`; nome attivato nell'ingresso con la directory ACME di prova.
-  Conferma puntuale. Solo dopo Caddy 2.11.9 sul server (DR-444).
+  Conferma puntuale. Solo dopo Caddy 2.11.9 sul server (DR-444). (Da eseguire dal 2026-12-04.)
 - [ ] **HO-064** — GitHub: segreto con la chiave SSH di rilascio, variabile con il `known_hosts`
   del server, `sha_pinning_required` attivo, `GITHUB_TOKEN` predefinito in sola lettura, accesso del
-  repository ai pacchetti GHCR verificato.
+  repository ai pacchetti GHCR verificato. (2026-12-04: pacchetti e permessi a posto; segreto,
+  variabili e `sha_pinning_required` assenti su GitHub; si completa con **HO-069**.)
 - [ ] Esiti con le sole uscite di verifica; nessun valore segreto all'agente.
 
 ### T7 — Primo rilascio sullo staging (conferma puntuale)

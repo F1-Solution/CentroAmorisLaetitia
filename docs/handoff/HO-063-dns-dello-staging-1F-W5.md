@@ -1,7 +1,7 @@
 # HO-063 — Record DNS dello staging e primo certificato di prova (Fase 1F, W5)
 
-**Stato:** 📝 **bozza**, da eseguire nella `1F-W5` T6 dopo HO-062. Non eseguire prima che il
-documento passi a «da eseguire». È una **modifica DNS**: richiede la tua conferma puntuale (§4).
+**Stato:** ⏳ **da eseguire** dal 2026-12-04 (HO-062 e HO-068 eseguiti). È una **modifica DNS**:
+richiede la tua conferma puntuale (§4). Non dipende da HO-064, HO-067 né HO-069.
 
 **Scopo:** far puntare `staging.centroamorislaetitia.it` al server (DR-440), con il **solo** record
 A (DR-441), e attivare il nome nell'ingresso comune con la directory ACME **di prova** di
@@ -30,20 +30,21 @@ significato e scrivi la differenza nella segnalazione (§10).
 | D304 | Nome dello staging | **DR-440**: `staging.centroamorislaetitia.it` |
 | D305 | IPv6 | **DR-441**: solo record A nella W5, **nessun AAAA**; IPv6 rivalutato nella W8 |
 
-## 2. Fatti letti dall'agente il 2026-11-13 (DNS pubblico, sola lettura)
+## 2. Fatti letti dall'agente il 2026-11-13 e riletti il 2026-12-04 (DNS pubblico, sola lettura)
 
 | Voce | Valore |
 |---|---|
 | Nameserver del dominio | `dns.technorail.com`, `dns2.technorail.com`, `dns3.arubadns.net`, `dns4.arubadns.cz` (Aruba) |
 | `staging.centroamorislaetitia.it` | non esiste |
 | Record jolly (`*`) | nessuno |
-| Record CAA | nessuno: Let's Encrypt è ammesso |
+| Record CAA | nessuno il 2026-11-13: Let's Encrypt è ammesso (il 2026-12-04 non ricontrollato: `Resolve-DnsName` non interroga CAA) |
 | `www.centroamorislaetitia.it` | A e AAAA, TTL 3600 (vecchio hosting, da non toccare fino alla W8) |
 | TTL della risposta negativa (SOA) | 3600 secondi: un resolver che ha già cercato `staging` può rispondere «non esiste» fino a un'ora |
 
 ## 3. Prerequisiti
 
-- [ ] HO-062 chiuso: firewall con 80 e 443 aperte, ingresso comune avviato senza nomi.
+- [x] HO-062 chiuso: firewall con 80 e 443 aperte, ingresso comune avviato senza nomi.
+- [x] HO-068 chiuso: ingresso con Caddy 2.11.9 (DR-444).
 - [ ] L'indirizzo IPv4 del server (HO-056 §7). Non è segreto.
 - [ ] Accesso all'area clienti Aruba del dominio `centroamorislaetitia.it`.
 - [ ] 30 minuti, più fino a un'ora di attesa per la propagazione.
@@ -122,7 +123,7 @@ record.
 1. **[server]** Controlla che l'ingresso usi ancora la directory di prova:
 
    ```bash
-   grep -c '^INGRESS_ACME_CA=https://acme-staging-v02.api.letsencrypt.org/directory$' /opt/amoris/ingresso/ingresso.env
+   sudo grep -c '^INGRESS_ACME_CA=https://acme-staging-v02.api.letsencrypt.org/directory$' /opt/amoris/ingresso/ingresso.env
    ```
 
    **Esito atteso:** `1`. Se stampa `0`, fermati: con la directory vera un errore consuma i tetti di
@@ -132,8 +133,8 @@ record.
 
    ```bash
    sudo sed -i 's/^INGRESS_STAGING_NAME=.*/INGRESS_STAGING_NAME=staging.centroamorislaetitia.it/' /opt/amoris/ingresso/ingresso.env
-   grep -c '^INGRESS_STAGING_NAME=staging.centroamorislaetitia.it$' /opt/amoris/ingresso/ingresso.env
-   grep -c '^INGRESS_PRODUCTION_NAME=$' /opt/amoris/ingresso/ingresso.env
+   sudo grep -c '^INGRESS_STAGING_NAME=staging.centroamorislaetitia.it$' /opt/amoris/ingresso/ingresso.env
+   sudo grep -c '^INGRESS_PRODUCTION_NAME=$' /opt/amoris/ingresso/ingresso.env
    ```
 
    **Esito atteso:** `1` e `1`: il nome della produzione resta vuoto fino alla W8.
