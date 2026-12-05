@@ -122,4 +122,4 @@ Passo 6: RILASCIO_SSH_KEY aggiornato: sì
 2026-12-05: nessuna passphrase (codice 0); una riga sul server con la stessa impronta del PC;
 prova del comando forzato con uscita 64; segreto aggiornato alle 07:28 UTC (controllato dall'agente).
 Rilascio dello staging ripetuto: run 47494404956 verde. La causa del primo rifiuto resta fra le tre
-ipotesi; la chiave privata sul PC si può ora cancellare (passo 7).
+ipotesi. Chiave privata cancellata dal PC (passo 7, segnalato il 2026-12-05).

@@ -1,7 +1,7 @@
 # HO-072 — Rilascio della produzione non pubblicata (Fase 1F, W5, T8)
 
-**Stato:** ⏳ **da eseguire** dal 2026-12-05. Il rilascio (§3) è un **deploy in produzione**:
-richiede la tua conferma puntuale in chat.
+**Stato:** ✅ **eseguito** il 2026-12-05 (run 47525344694 verde; verifiche del §4 riuscite). Il rilascio (§3) era un **deploy in produzione**,
+confermato in chat il 2026-12-05.
 
 **Scopo:** avviare sul server l'ambiente `production` con lo **stesso** candidato già provato sullo
 staging (`41fa537b49951c7b63ba024ac0ba6cd8a85a7673`, HO-070), **senza pubblicarlo**: il nome della
@@ -128,4 +128,4 @@ Data: <data>
 
 ## 8. Esito
 
-Da compilare dopo la segnalazione.
+2026-12-05: §3 eseguito dall'agente, run 47525344694 verde. Segnalazione del §4 (data scritta 05/12/2025, refuso per 2026): hash `41fa537…`; sette servizi `running healthy`; `db-init` e `objects-init` 0; health/ready 200; registro `20261205T133034Z-41fa537….log` senza «pool overlaps»; nome della produzione vuoto (1); staging con 7 contenitori healthy. Memoria con i due ambienti accesi: totale 7941 MB, disponibile 6566 MB; i 15 contenitori usano circa 0,7 GiB (il più grande, `production-objects`, 80 MiB). La somma dei limiti è circa 6,9 GiB: sta sotto la RAM, ma senza margine per un terzo carico.

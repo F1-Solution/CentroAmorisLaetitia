@@ -266,7 +266,7 @@ Dopo il secondo round (D300…D305) e la T1.
 
 ### T8 — Produzione non pubblicata, chiavi e backup (conferme puntuali)
 
-- [ ] Rilascio dello **stesso** candidato in `production`, non pubblicata: l'ingresso non instrada il
+- [x] Rilascio dello **stesso** candidato in `production`, non pubblicata: l'ingresso non instrada il
   suo nome fino alla W8. Stessa build già passata sullo staging (`deployment-gate`). Con **HO-072**.
 - [ ] HO-059, rivisto per DR-438 (sotto-account, istantanee): chiavi, `known_hosts`, `init`, due copie
   cifrate, verbale.
