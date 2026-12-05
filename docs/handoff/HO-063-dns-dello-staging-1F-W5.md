@@ -1,7 +1,6 @@
 # HO-063 — Record DNS dello staging e primo certificato di prova (Fase 1F, W5)
 
-**Stato:** ⏳ **da eseguire** dal 2026-12-04 (HO-062 e HO-068 eseguiti). È una **modifica DNS**:
-richiede la tua conferma puntuale (§4). Non dipende da HO-064, HO-067 né HO-069.
+**Stato:** ✅ **eseguito** il 2026-12-05, su conferma in chat (§11).
 
 **Scopo:** far puntare `staging.centroamorislaetitia.it` al server (DR-440), con il **solo** record
 A (DR-441), e attivare il nome nell'ingresso comune con la directory ACME **di prova** di
@@ -198,4 +197,11 @@ Differenze fra i nomi di questo documento e il pannello: <elenco o «nessuna»>
 
 ## 11. Esito
 
-Da compilare dopo la segnalazione.
+2026-12-05, conferma in chat («Confermo HO-063»). Record nel pannello da 52 a 53; `staging`
+risponde con un solo A da `dns.technorail.com` e da `1.1.1.1`, nessun AAAA; `www` invariato
+(`True`). Directory ACME di prova e nome della produzione vuoto (grep 1 e 1); certificato di prova
+ottenuto (grep 1). HTTP 308, HTTPS 502, come atteso prima della T7. Nomi del pannello senza
+differenze.
+
+Ricontrollo dell'agente lo stesso giorno, dal PC: un A e nessun AAAA da `1.1.1.1`; HTTP 308 verso
+`https://staging.centroamorislaetitia.it/`; HTTPS 502.

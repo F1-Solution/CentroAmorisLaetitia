@@ -1,7 +1,6 @@
 # HO-067 — Segreti mancanti nei file d'ambiente e aggiornamento di `cloud-init` (Fase 1F, W5)
 
-**Stato:** 🔎 **da ricontrollare** — dato per eseguito il 2026-12-04, segnalazione non salvata;
-ricontrollo con HO-069 §4. Serve prima della T7 (primo rilascio sullo staging).
+**Stato:** ✅ **eseguito** — segnalazione del 2026-12-05, confermata da HO-069 §4 (§9).
 
 **Scopo:** due correzioni sul server Aruba, senza toccare Docker o l'ingresso.
 
@@ -145,3 +144,10 @@ sshd -T: <le tre righe del §6.3>
 
 2026-12-04: l'utente lo dà per eseguito, ma la segnalazione non è stata salvata. Il server non è
 leggibile dall'agente: ricontrollo con HO-069 §4.
+
+2026-12-05 (segnalazione dell'utente e HO-069 §4, uscite uguali): chiavi vuote soltanto
+`IMAGE_TAG`, `RESTIC_PASSWORD` e le tre `BACKUP_SFTP_*` nei due file, più
+`STAGING_BASIC_AUTH_USER` e `STAGING_BASIC_AUTH_HASH` in `production.env`, come atteso; i sei
+segreti sono compilati. Valori in comune fra i due ambienti: 0. File `root:deploy 640`.
+`cloud-init` aggiornato (0 aggiornabili), dry run di `unattended-upgrade` senza errori,
+`sshd -T` con `permitrootlogin`, `passwordauthentication` e `kbdinteractiveauthentication` a `no`.

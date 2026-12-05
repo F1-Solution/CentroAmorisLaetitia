@@ -1,7 +1,7 @@
 # HO-064 — GitHub per il rilascio: chiave, `known_hosts` e impostazioni di Actions (Fase 1F, W5)
 
-**Stato:** ⚠️ **da completare** — segnalato come fatto il 2026-12-04 senza segnalazione salvata; su
-GitHub mancano segreto, variabili e `sha_pinning_required` (§12). Si completa con HO-069.
+**Stato:** ✅ **eseguito** — completato il 2026-12-05 con HO-069 §6 (§12): chiave nuova, segreto,
+variabili e `sha_pinning_required` presenti su GitHub.
 
 **Scopo:** dare al workflow «Rilascio» (`.github/workflows/rilascio.yml`) ciò che gli serve per
 raggiungere il server, e indurire le impostazioni di GitHub Actions del repository
@@ -240,3 +240,10 @@ Differenze fra i nomi di questo documento e l'interfaccia: <elenco o «nessuna»
 controllato con `gh api`: i pacchetti GHCR (§8) e i permessi predefiniti (§7.2) sono a posto.
 Mancano invece il segreto `RILASCIO_SSH_KEY`, le variabili `RILASCIO_HOST` e
 `RILASCIO_KNOWN_HOSTS` e `sha_pinning_required: true`. I §5–§7 si rifanno con HO-069.
+
+2026-12-05: §5–§7 rifatti con HO-069 §6. Sul server una sola riga del comando forzato (prima
+nessuna), `root:root 644`; la prova del §5.4 esce con 64 senza elenchi. Su GitHub ci sono
+`RILASCIO_SSH_KEY`, `RILASCIO_HOST`, `RILASCIO_KNOWN_HOSTS` e `sha_pinning_required: true`:
+l'agente li ha ricontrollati con `gh` (soli nomi). CI rilanciata: run 47400821459, verde.
+Indirizzo e chiave pubblica dell'host sono comparsi in chat: non sono segreti e non vanno nel
+repository.

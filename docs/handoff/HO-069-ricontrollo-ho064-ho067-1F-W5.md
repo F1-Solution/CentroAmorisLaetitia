@@ -1,6 +1,6 @@
 # HO-069 — Ricontrollo di HO-067 e completamento di HO-064 (Fase 1F, W5)
 
-**Stato:** ⏳ **da eseguire** dal 2026-12-04. Serve prima della T7 (primo rilascio sullo staging).
+**Stato:** ✅ **eseguito** il 2026-12-05 (§9).
 
 **Scopo:** HO-064 e HO-067 risultano eseguiti, ma le segnalazioni non sono state salvate.
 Questo documento serve a due cose:
@@ -127,4 +127,14 @@ CI rilanciata (HO-064 §7.3): <id>, <verde o rossa>
 
 ## 9. Esito
 
-Da compilare dopo la segnalazione.
+2026-12-05, tutti gli esiti come attesi:
+
+- §4.1: chiavi vuote solo quelle attese; valori in comune 0; `root:deploy 640` per i due file;
+- §4.2: `cloud-init` aggiornabile 0, dry run 0, `sshd -T` con i tre `no`;
+- §5: righe del comando forzato prima 0, `root:root 644`;
+- §6: dopo HO-064 §5.3 una riga; §5.4 esce con 64; su GitHub `RILASCIO_SSH_KEY`, `RILASCIO_HOST`,
+  `RILASCIO_KNOWN_HOSTS` e `sha_pinning_required: true`, ricontrollati dall'agente; CI 47400821459
+  verde.
+
+HO-064 e HO-067 sono chiusi. Nella segnalazione sono comparsi l'indirizzo del server e la chiave
+pubblica dell'host: non sono segreti, ma non si scrivono nel repository.

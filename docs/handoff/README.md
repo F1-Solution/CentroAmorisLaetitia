@@ -70,13 +70,14 @@ Convenzione: `HO-<numero>-<argomento>.md`.
 | HO-060 | [Approvazione scritta del rischio residuo di DR-385](HO-060-approvazione-rischio-DR-385-1F-W4.md) | 1F | ✅ **chiuso** 2026-11-08 — approvato dal legale rappresentante (DR-394); originale fuori da Git |
 | HO-061 | [Azioni sul server nate dalla security review](HO-061-azioni-sul-server-dalla-security-review-1F-W5.md) | 1F | ⏳ **da eseguire nella `1F-W5`** — sottoreti per ambiente, firewall di `backup-out`, timer della pulizia, procedura del primo account |
 | HO-062 | [Indurimento e impianto del server](HO-062-indurimento-e-impianto-del-server-1F-W5.md) | 1F | ✅ **eseguito** 2026-11-21, con riserve — regola `OpenSSH` di `ufw` e controlli mancanti in HO-066; ingresso con Caddy 2.11.7 (D330) |
-| HO-063 | [Record DNS dello staging e certificato di prova](HO-063-dns-dello-staging-1F-W5.md) | 1F | ⏳ **da eseguire** dal 2026-12-04 — solo record A di `staging.centroamorislaetitia.it` (DR-440, DR-441), directory ACME di prova; conferma puntuale |
-| HO-064 | [GitHub per il rilascio](HO-064-github-per-il-rilascio-1F-W5.md) | 1F | ⚠️ **da completare** — su GitHub mancano segreto, variabili e `sha_pinning_required` (controllo del 2026-12-04); si completa con HO-069 |
+| HO-063 | [Record DNS dello staging e certificato di prova](HO-063-dns-dello-staging-1F-W5.md) | 1F | ✅ **eseguito** 2026-12-05 — un record A, certificato di prova ottenuto, HTTP 308 e HTTPS 502 |
+| HO-064 | [GitHub per il rilascio](HO-064-github-per-il-rilascio-1F-W5.md) | 1F | ✅ **eseguito** 2026-12-05 con HO-069 — chiave nuova, segreto, variabili e `sha_pinning_required` presenti |
 | HO-065 | [Riavvio di Docker Desktop sulla postazione di sviluppo](HO-065-riavvio-docker-desktop-1F-W5.md) | 1F | superato — Docker Desktop di nuovo in uso dalla T5c (e2e e prove del 2026-11-22) |
 | HO-066 | [Correzione del firewall e controlli mancanti di HO-062](HO-066-correzione-firewall-e-controlli-1F-W5.md) | 1F | ✅ **eseguito** 2026-11-21 — regola `OpenSSH` tolta; seguito in HO-067 |
-| HO-067 | [Segreti mancanti e aggiornamento di `cloud-init`](HO-067-segreti-mancanti-e-cloud-init-1F-W5.md) | 1F | 🔎 **da ricontrollare** — dato per eseguito il 2026-12-04 senza segnalazione; ricontrollo con HO-069 §4 |
+| HO-067 | [Segreti mancanti e aggiornamento di `cloud-init`](HO-067-segreti-mancanti-e-cloud-init-1F-W5.md) | 1F | ✅ **eseguito** — esiti del 2026-12-05 confermati da HO-069 §4 |
 | HO-068 | [Caddy 2.11.9 sull'ingresso del server](HO-068-caddy-2119-sull-ingresso-1F-W5.md) | 1F | ✅ **eseguito** 2026-12-04 — ingresso con Caddy 2.11.9, impronta del file uguale a `41fa537` |
-| HO-069 | [Ricontrollo di HO-067 e completamento di HO-064](HO-069-ricontrollo-ho064-ho067-1F-W5.md) | 1F | ⏳ **da eseguire** dal 2026-12-04 — controlli sul server con soli nomi e conteggi; chiave del rilascio, variabili e `sha_pinning_required` da rifare; prima della T7 |
+| HO-069 | [Ricontrollo di HO-067 e completamento di HO-064](HO-069-ricontrollo-ho064-ho067-1F-W5.md) | 1F | ✅ **eseguito** 2026-12-05 — HO-067 confermato, HO-064 completato |
+| HO-070 | [Primo rilascio sullo staging e certificato vero](HO-070-primo-rilascio-staging-1F-W5.md) | 1F | ⏳ **da eseguire** dal 2026-12-05 — candidato `41fa537` sullo staging, verifiche sul server, directory ACME vera; due conferme puntuali |
 
 ## Chiuse nel Round 3 del 2026-09-14
 

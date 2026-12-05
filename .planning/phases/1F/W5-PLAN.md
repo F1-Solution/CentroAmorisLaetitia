@@ -237,23 +237,25 @@ Dopo il secondo round (D300…D305) e la T1.
   (Eseguito il 2026-11-21 dalla bozza, file di `11a9336`; riserve in HO-062 §14.)
 - [x] **HO-066** — regola `OpenSSH` di `ufw` che scavalcava il limite sulla 22 tolta; controlli
   mancanti di HO-062 eseguiti. (2026-11-21: emersi sei segreti vuoti e `cloud-init` da aggiornare a mano.)
-- [ ] **HO-067** — i sei segreti mancanti nei due file d'ambiente e `cloud-init` aggiornato tenendo
-  la configurazione; prima della T7. (2026-12-04: dato per eseguito senza segnalazione; ricontrollo
-  con **HO-069** §4.)
+- [x] **HO-067** — i sei segreti mancanti nei due file d'ambiente e `cloud-init` aggiornato tenendo
+  la configurazione. (Eseguito; esiti del 2026-12-05 confermati da **HO-069** §4.)
 - [x] **Caddy 2.11.9 sul server** (DR-444) — **HO-068** eseguito il 2026-12-04 dal commit `41fa537`:
   ingresso `healthy` con `v2.11.9`, reti invariate, 2.11.7 rimossa, porte esterne come prima.
-- [ ] **HO-063** — record DNS dello staging su Aruba (DR-440): solo A, nessun AAAA (DR-441);
+- [x] **HO-063** — record DNS dello staging su Aruba (DR-440): solo A, nessun AAAA (DR-441);
   verifica con `Resolve-DnsName`; nome attivato nell'ingresso con la directory ACME di prova.
-  Conferma puntuale. Solo dopo Caddy 2.11.9 sul server (DR-444). (Da eseguire dal 2026-12-04.)
-- [ ] **HO-064** — GitHub: segreto con la chiave SSH di rilascio, variabile con il `known_hosts`
+  Conferma puntuale. Solo dopo Caddy 2.11.9 sul server (DR-444). (Eseguito il 2026-12-05: un A, certificato di prova ottenuto, HTTP 308, HTTPS 502.)
+- [x] **HO-064** — GitHub: segreto con la chiave SSH di rilascio, variabile con il `known_hosts`
   del server, `sha_pinning_required` attivo, `GITHUB_TOKEN` predefinito in sola lettura, accesso del
   repository ai pacchetti GHCR verificato. (2026-12-04: pacchetti e permessi a posto; segreto,
-  variabili e `sha_pinning_required` assenti su GitHub; si completa con **HO-069**.)
-- [ ] Esiti con le sole uscite di verifica; nessun valore segreto all'agente.
+  variabili e `sha_pinning_required` assenti su GitHub; completato il 2026-12-05 con **HO-069** §6.)
+- [x] Esiti con le sole uscite di verifica; nessun valore segreto all'agente. (In HO-069 sono comparsi
+  in chat l'indirizzo del server e la chiave pubblica dell'host: non segreti, non scritti nel repository.)
 
 ### T7 — Primo rilascio sullo staging (conferma puntuale)
 
-- [ ] Prerequisito (DR-420): Caddy 2.11.9 adottato e committato, CI verde.
+- [x] Prerequisito (DR-420): Caddy 2.11.9 adottato e committato, CI verde (`41fa537`, run 45138699319).
+- [ ] **HO-070** — rilascio del candidato `41fa537` sullo staging, verifiche sul server e certificato
+  vero; due conferme puntuali.
 - [ ] Avvio del workflow con il candidato e `staging`, su conferma. `db-init` e `objects-init`
   escono con 0; **nessuna migrazione**: lo schema arriva con il ripristino della T9 (il ripristino
   rifiuta un database con tabelle).
@@ -371,6 +373,7 @@ Presi il 2026-11-21 in chat, dopo la verifica di HO-056, HO-058 e HO-062.
 | ~~**D331**~~ | PDF del DPA nel repository | **A** resta · **B** tolto · **C** tolto anche dalla cronologia | **DR-445**: A |
 | ~~**D332**~~ | Alti residui in Caddy 2.11.9 (`x/net`, `go-jose/v3`) | **A** accettati come DR-418 · **B** attendere una release corretta · **C** Caddy compilato con `xcaddy` | **DR-446**: A |
 | ~~**D333**~~ | Volumi lasciati dagli e2e con Caddy 2.11.9 | **A** cancellati per nome · **B** tenuti fino alla T7 | **DR-447**: A |
+| ~~**D334**~~ | Quando fare il grilling delle fasi gestionali | **A** dopo l'approvazione della `1F-W9` (gate) · **B** subito in deroga, soli requisiti | **DR-448**: A |
 
 Decisioni della fase che restano fuori da questa wave: D229 (W7), D227 e D230 (W8), D231 (dopo la W9).
 
