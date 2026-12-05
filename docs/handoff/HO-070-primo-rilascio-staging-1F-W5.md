@@ -225,4 +225,7 @@ Data: <data>
 
 ## 12. Esito
 
-Da compilare dopo la segnalazione.
+2026-12-05, §5, primo tentativo (conferma «Confermo il rilascio dello staging»): run 47493392872
+fallito al passo «Rilascio sul server» con `Permission denied (publickey)` per `deploy`. Controlli,
+immagini e chiave dell'host erano a posto; sul server non è cambiato nulla. La chiave si rifà con
+HO-071, poi il §5 si ripete.

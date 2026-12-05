@@ -61,7 +61,7 @@
 <main>
   <h1>Stato delle fasi</h1>
   <p class="sub">Centro per la Famiglia Amoris Laetitia · aggiornato il <strong>2026-12-05</strong> ·
-    ultimo commit <code>27bd1e1</code> · fonti: <code>ROADMAP.md</code>, <code>PROGRESS.md</code>,
+    ultimo commit <code>d2bc588</code> · fonti: <code>ROADMAP.md</code>, <code>PROGRESS.md</code>,
     <code>.planning/phases/1F/W5-PLAN.md</code></p>
 
   <div class="gate"><strong>Gate pre-gestionale: non superato.</strong> 14 condizioni su 15 soddisfatte.
@@ -133,7 +133,8 @@
       <tr data-done><td><a href="handoff/HO-064-github-per-il-rilascio-1F-W5.md">HO-064</a></td><td>GitHub per il rilascio</td><td><span class="s ok">eseguito</span> 2026-12-05 con HO-069</td></tr>
       <tr data-done><td><a href="handoff/HO-069-ricontrollo-ho064-ho067-1F-W5.md">HO-069</a></td><td>Ricontrollo di HO-067 e completamento di HO-064</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
       <tr data-done><td><a href="handoff/HO-063-dns-dello-staging-1F-W5.md">HO-063</a></td><td>Record DNS dello staging, certificato di prova</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
-      <tr><td><a href="handoff/HO-070-primo-rilascio-staging-1F-W5.md">HO-070</a></td><td>Primo rilascio sullo staging e certificato vero (T7)</td><td><span class="s run">da eseguire</span> con due conferme</td></tr>
+      <tr><td><a href="handoff/HO-070-primo-rilascio-staging-1F-W5.md">HO-070</a></td><td>Primo rilascio sullo staging e certificato vero (T7)</td><td><span class="s warn">primo avvio rifiutato da SSH</span> si ripete dopo HO-071</td></tr>
+      <tr><td><a href="handoff/HO-071-chiave-di-rilascio-rifatta-1F-W5.md">HO-071</a></td><td>Chiave di rilascio rifatta con caricamento esatto</td><td><span class="s run">da eseguire</span></td></tr>
     </tbody>
   </table>
   </div>
@@ -143,7 +144,7 @@
   <table>
     <thead><tr><th>#</th><th>Azione</th><th>Dove</th><th>Blocca</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td>Scrivere «Confermo il rilascio dello staging»: l'agente avvia il workflow</td><td><a href="handoff/HO-070-primo-rilascio-staging-1F-W5.md">HO-070</a> §5</td><td>T7</td></tr>
+      <tr><td>1</td><td>Eseguire HO-071 (chiave di rilascio nuova), <strong>salvare la segnalazione</strong> e riconfermare il rilascio dello staging</td><td><a href="handoff/HO-071-chiave-di-rilascio-rifatta-1F-W5.md">HO-071</a>, <a href="handoff/HO-070-primo-rilascio-staging-1F-W5.md">HO-070</a> §5</td><td>T7</td></tr>
       <tr><td>2</td><td>Eseguire le verifiche sul server, poi «Confermo il certificato vero» e il §7; <strong>salvare la segnalazione</strong></td><td><a href="handoff/HO-070-primo-rilascio-staging-1F-W5.md">HO-070</a> §6–§7</td><td>T7, T8</td></tr>
       <tr><td>3</td><td>Confermare il commit dei documenti di questo round</td><td>chat</td><td>—</td></tr>
       <tr><td>4</td><td>Dire al professionista della verifica privacy che il server è in Repubblica Ceca (DR-443); ottenere le risposte scritte alle 13 domande</td><td><a href="handoff/HO-054-incarico-verifica-privacy-MI-06.md">HO-054</a></td><td>1F-W6</td></tr>

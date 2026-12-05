@@ -255,7 +255,8 @@ Dopo il secondo round (D300…D305) e la T1.
 
 - [x] Prerequisito (DR-420): Caddy 2.11.9 adottato e committato, CI verde (`41fa537`, run 45138699319).
 - [ ] **HO-070** — rilascio del candidato `41fa537` sullo staging, verifiche sul server e certificato
-  vero; due conferme puntuali.
+  vero; due conferme puntuali. (2026-12-05: primo avvio, run 47493392872, rifiutato da SSH;
+  chiave rifatta con **HO-071**.)
 - [ ] Avvio del workflow con il candidato e `staging`, su conferma. `db-init` e `objects-init`
   escono con 0; **nessuna migrazione**: lo schema arriva con il ripristino della T9 (il ripristino
   rifiuta un database con tabelle).

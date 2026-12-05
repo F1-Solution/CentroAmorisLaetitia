@@ -111,10 +111,11 @@ I due workflow usano già solo azioni fissate per SHA (`actions/checkout`, `acti
    (deve essere `64`). Se vedi l'elenco
    di `/`, **fermati**: il comando forzato non è attivo (§9).
 
-5. **[PC]** Carica la chiave privata come segreto del repository, con una pipe:
+5. **[PC]** Carica la chiave privata come segreto del repository, byte per byte con la
+   redirezione di `cmd` (la pipe di PowerShell può alterarla, HO-071):
 
    ```powershell
-   Get-Content -Raw "$d\rilascio" | gh secret set RILASCIO_SSH_KEY --repo F1-Solution/CentroAmorisLaetitia
+   cmd /c "gh secret set RILASCIO_SSH_KEY --repo F1-Solution/CentroAmorisLaetitia < `"$d\rilascio`""
    ```
 
    **Esito atteso:** `✓ Set Actions secret RILASCIO_SSH_KEY for F1-Solution/CentroAmorisLaetitia`.

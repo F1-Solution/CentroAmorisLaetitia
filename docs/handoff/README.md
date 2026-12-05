@@ -78,6 +78,7 @@ Convenzione: `HO-<numero>-<argomento>.md`.
 | HO-068 | [Caddy 2.11.9 sull'ingresso del server](HO-068-caddy-2119-sull-ingresso-1F-W5.md) | 1F | ✅ **eseguito** 2026-12-04 — ingresso con Caddy 2.11.9, impronta del file uguale a `41fa537` |
 | HO-069 | [Ricontrollo di HO-067 e completamento di HO-064](HO-069-ricontrollo-ho064-ho067-1F-W5.md) | 1F | ✅ **eseguito** 2026-12-05 — HO-067 confermato, HO-064 completato |
 | HO-070 | [Primo rilascio sullo staging e certificato vero](HO-070-primo-rilascio-staging-1F-W5.md) | 1F | ⏳ **da eseguire** dal 2026-12-05 — candidato `41fa537` sullo staging, verifiche sul server, directory ACME vera; due conferme puntuali |
+| HO-071 | [Chiave di rilascio rifatta con caricamento esatto](HO-071-chiave-di-rilascio-rifatta-1F-W5.md) | 1F | ⏳ **da eseguire** dal 2026-12-05 — il primo rilascio è stato rifiutato da SSH; chiave nuova, impronte confrontate, segreto caricato con `cmd` |
 
 ## Chiuse nel Round 3 del 2026-09-14
 
