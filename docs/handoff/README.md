@@ -81,6 +81,8 @@ Convenzione: `HO-<numero>-<argomento>.md`.
 | HO-071 | [Chiave di rilascio rifatta con caricamento esatto](HO-071-chiave-di-rilascio-rifatta-1F-W5.md) | 1F | ✅ **eseguito** 2026-12-05 — impronte uguali, segreto caricato con `cmd`; rilascio ripetuto verde |
 | HO-072 | [Rilascio della produzione non pubblicata](HO-072-rilascio-produzione-non-pubblicata-1F-W5.md) | 1F | ✅ eseguito il 2026-12-05: run 47525344694 verde, 7 servizi healthy, nome della produzione vuoto, disponibili 6566 MB su 7941 |
 | HO-073 | [Dati reali fuori dallo sviluppo, parte 1: isolamento](HO-073-dati-reali-fuori-dallo-sviluppo-DR-450.md) | 1F | ⏳ **da eseguire** dal 2026-12-06 — archivio cifrato di `source-private/` e `.reference/`, elenco dei volumi, cancellazioni con conferma puntuale (DR-450) |
+| HO-075 | [Timer del backup, rotazione e istantanee](HO-075-timer-del-backup-e-istantanee-1F-W5.md) | 1F | ⏳ **da eseguire** dopo HO-076, HO-059 e HO-061 §6 — esegue l'agente (DR-456); rotazione invariata 7/4 (DR-455); token Hetzner di sola lettura (DR-457) |
+| HO-076 | [Account `agente` sul server](HO-076-account-agente-sul-server-DR-456.md) | 1F | ⏳ **da eseguire** per primo — chiave con comando forzato, `sudo` solo per lo script dell'agente (DR-456) |
 
 ## Chiuse nel Round 3 del 2026-09-14
 

@@ -1,0 +1,3 @@
+# /etc/sudoers.d/amoris-agente (DR-456): l'agente può eseguire con sudo solo lo script dell'agente, nient'altro.
+Defaults:agente !requiretty, env_reset
+agente ALL=(root) NOPASSWD: /opt/amoris/agente/amoris-agente

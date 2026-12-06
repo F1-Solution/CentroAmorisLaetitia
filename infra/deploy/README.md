@@ -317,7 +317,7 @@ file, e la chiave SSH e `known_hosts` al loro posto (vedi «Chiavi e file»). Le
 ### Conservazione e manutenzione
 
 - Dopo ogni backup, `forget --prune` tiene 7 istantanee giornaliere e 4 settimanali, senza
-  mensili: nessuna istantanea oltre circa 35 giorni (DR-379, che supera il 7/4/6 di DR-373).
+  mensili: al massimo 21 giorni in restic (DR-379, confermata da DR-455; supera il 7/4/6 di DR-373).
 - `forget` agisce **solo** sulle istantanee di host `amoris` con etichetta `amoris-backup`.
   Altre istantanee nello stesso repository non si toccano mai.
 - `check` dura pochi secondi su dati piccoli e va lanciato ogni settimana dal timer.
@@ -530,3 +530,14 @@ Il registro può contenere dati dell'applicazione (per esempio l'errore di una m
 **Codici d'uscita:** 0 riuscito; 64 comando rifiutato; 1 errore di un passo.
 
 **Revoca e rientro:** per revocare la chiave si toglie la riga da `authorized_keys`; per tornare a un rilascio precedente si rilancia il comando con il suo hash. I rilasci vecchi non si cancellano da soli: la potatura è annotata nel rapporto di sicurezza (`docs/deploy/security-review-1F.md`).
+
+## 11. Account dell'agente (DR-456)
+
+L'agente esegue comandi sul server con l'account `agente`, preparato con `docs/handoff/HO-076-account-agente-sul-server-DR-456.md`.
+La chiave ha un comando forzato (`agente/authorized_keys.esempio`) e `sudo` concede solo lo script (`agente/sudoers.esempio`).
+Lo script `agente/amoris-agente.sh` sta in `/opt/amoris/agente/amoris-agente` (`root:root`, `0755`): accetta un elenco chiuso di comandi, stampa solo esiti e conteggi e scrive l'uscita di `docker` in `/opt/amoris/agente/registri/` (`0700`, file `0600`).
+`agente` non è nel gruppo `docker`, non ha shell e non legge `segreti/` né `/etc/amoris/backup-chiavi/`.
+Codici d'uscita: 0 riuscito; 64 comando rifiutato; 75 un altro comando del backup in corso (blocco comune a timer e sessioni); 78 configurazione mancante o non valida; altrimenti il codice del passo fallito. Ogni comando di `docker` si ferma dopo 3 ore; i registri oltre 30 giorni si cancellano.
+**Rischio accettato (DR-458):** come root lo script esegue il `compose.yml` e l'immagine del rilascio in uso, che `deploy` scrive e la CI costruisce da `main`; la garanzia è la revisione di ogni commit e rilascio da parte dell'utente.
+I timer del backup (`amoris-backup.timer`, ogni giorno alle 02:00, e `amoris-backup-check.timer`, il lunedì alle 03:00) li scrive il comando `timer installa`: eseguono lo stesso script da root.
+Ogni nuova versione dello script la installa `gestore` (HO-076 §8): è il modo in cui l'utente approva nuovi comandi.

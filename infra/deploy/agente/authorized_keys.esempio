@@ -1,0 +1,2 @@
+# Riga di /etc/ssh/authorized_keys/agente per l'agente (DR-456): sostituire AAAA... con la chiave pubblica.
+restrict,command="/opt/amoris/agente/amoris-agente" ssh-ed25519 AAAA... amoris-agente

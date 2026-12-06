@@ -272,9 +272,11 @@ Dopo il secondo round (D300…D305) e la T1.
   cifrate, verbale.
 - [ ] HO-061 §5 (esiti di `db-init` e `objects-init`), §6 (firewall di `backup-out` con un'uscita
   negata provata, unità e timer), §7 (pulizia giornaliera nei due ambienti).
+- [ ] Account `agente` (DR-456) con **HO-076**: script `infra/deploy/agente/amoris-agente.sh`, 43 prove (revisione di sicurezza applicata).
 - [ ] Unità e timer del backup (ogni giorno) e del `check` (ogni settimana, `--no-deps`), esito nel
-  journal; procedura aggiunta all'handoff.
-- [ ] Istantanee della Storage Box secondo D301; tentativo di cancellazione dal server rifiutato.
+  journal: **HO-075**, eseguito dall'agente; rotazione 7/4 invariata (DR-455).
+- [ ] Istantanee della Storage Box secondo D301 e DR-452, verificate con l'API (DR-457); il sotto-account
+  del server non le vede (`istantanee confine`): **HO-075**.
 
 ### T9 — Dati sintetici, ripristino sul server e prove (D296)
 

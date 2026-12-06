@@ -354,7 +354,7 @@ Centro arrivano nella W7 (DR-410).
 | Il parere MI-06 è il parere validato del professionista; le sue 13 risposte guidano termini e testi | DR-449 |
 | L'agente non accede a compilazioni, utenti, log o dump completi; lavora su un estratto del contenuto pubblico e su dati sintetici | DR-450, HO-073 |
 | Lo storico con dati particolari si importa senza cifratura a riposo **solo** dopo un nuovo riesame scritto del professionista e del Centro, con classificazione dei dati e screening DPIA | DR-451 |
-| Rotazione dei backup: 7 giornalieri e N settimanali in restic (N da D341), più 10 istantanee giornaliere della Storage Box; massimo effettivo entro circa 35 giorni | DR-452, D341 |
+| Rotazione dei backup: 7 giornalieri e 4 settimanali in restic, più 10 istantanee giornaliere della Storage Box; massimo effettivo entro circa 35 giorni | DR-452, DR-455 |
 | Video e mappe di terzi si caricano solo dopo la scelta esplicita del visitatore | DR-453 |
 | Nessuna cifratura a riposo del database in Fase 1; rischio approvato per iscritto dal Centro | DR-385, DR-394 |
 | Dopo ogni ripristino si riapplicano le cancellazioni registrate prima di riaprire il sito | DR-381, MI-06 3e |
@@ -389,7 +389,7 @@ L'orario del timer non è ancora deciso. Il backup deve finire prima del riavvio
 
 | Livello | Che cosa tiene | Chi lo gestisce |
 |---|---|---|
-| restic, `forget --prune` | 7 backup giornalieri e N settimanali (D341): con 4 settimanali al massimo 21 giorni | Il servizio `backup`, dal server |
+| restic, `forget --prune` | 7 backup giornalieri e 4 settimanali (DR-455): al massimo 21 giorni | Il servizio `backup`, dal server |
 | Istantanee della Storage Box | 10 istantanee giornaliere, al massimo 10 giorni (DR-438) | Hetzner, configurato dalla Console |
 | Massimo effettivo | Entro circa 35 giorni dalla cancellazione di un dato (DR-452) | Da controllare: età delle copie su entrambi i livelli |
 
@@ -397,9 +397,8 @@ Il server conosce solo il sotto-account. Se il server viene compromesso, l'attac
 il repository ma non le istantanee. Le istantanee si gestiscono solo dalla Console, con l'utente
 principale (HO-059 §1).
 
-> **ATTENZIONE:** Lo script `infra/deploy/backup/amoris-backup` usa 7 giornalieri e 4 settimanali
-> (DR-379): al massimo 21 giorni. DR-452 dice «2 settimanali, circa 21 giorni», ma 2 settimanali
-> danno al massimo 7 giorni. La regola definitiva dipende da D341, da decidere prima del primo backup vero.
+> **ATTENZIONE:** DR-452 diceva «2 settimanali, circa 21 giorni», ma 2 settimanali danno al massimo 7
+> giorni. DR-455 corregge: restano 7 giornalieri e 4 settimanali, come nello script.
 
 ### 5.5 Check settimanale 🕓
 
@@ -905,7 +904,7 @@ Dove due fonti non concordano, questa guida segue la DR più recente.
 
 | # | Conflitto | Fonti | Scelta della guida |
 |---|---|---|---|
-| 1 | Rotazione restic a 7 giornalieri e **4** settimanali nel codice e nel README | `infra/deploy/backup/amoris-backup:80`, `infra/deploy/README.md:319` contro DR-452 | DR-452 è incoerente (2 settimanali danno 7 giorni, non 21): decide D341 |
+| 1 | Rotazione restic a 7 giornalieri e **4** settimanali nel codice e nel README | `infra/deploy/backup/amoris-backup:80`, `infra/deploy/README.md:319` contro DR-452 | Risolto da DR-455: restano 4 settimanali |
 | 2 | Rotazione 7/4/6 con mensili | ADR-009 §4.5 (riga 130), `.planning/phases/1F/PLAN.md:30` | Superata da DR-379 e poi da DR-452 |
 | 3 | MI-06 descrive la rotazione 7/4 | `docs/legal/MI-06-risposte-operative-HO-054.md:9` | Il parere precede DR-452, che ne deriva |
 | 4 | «Server in Italia» | DR-334, `.planning/phases/1F/PLAN.md:17` | DR-443: data center `CZ-1`, Repubblica Ceca |
