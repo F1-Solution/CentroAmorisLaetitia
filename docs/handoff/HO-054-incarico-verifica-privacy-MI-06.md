@@ -91,3 +91,12 @@ HO-054: parere ricevuto. Allego il testo (oppure: lo trovi in <percorso fuori da
 
 Non scrivere il nome del professionista se non vuoi: basta il ruolo. Se il parere
 contiene dati personali, non metterlo nel repository: indicami solo dove si trova.
+
+## 7. Esito
+
+2026-12-06: parere ricevuto, nel repository in `docs/legal/MI-06-risposte-operative-HO-054.md`
+(commit `0308218`). Il proprietario lo conferma come parere validato (DR-449). Decisioni prese
+subito: DR-450 (dati reali fuori dalla portata dell'agente), DR-451 (storico senza cifratura a
+riposo solo dopo un nuovo riesame scritto), DR-452 (rotazione 7 giornalieri e 2 settimanali),
+DR-453 (video e mappe dopo una scelta esplicita). Le altre regole (termini, basi giuridiche,
+testi) si adottano nei round successivi; le azioni del Centro vanno in un handoff separato.

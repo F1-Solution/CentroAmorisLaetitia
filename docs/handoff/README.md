@@ -61,7 +61,7 @@ Convenzione: `HO-<numero>-<argomento>.md`.
 | HO-051 | [Compito 1G-16 — account, password e impostazioni del sito](HO-051-account-e-impostazioni-1G-W8.md) | 1G | ✅ eseguito dall'agente il 2026-10-28 (DR-290): riuscito con difficoltà (parte C) (`docs/qa/collaudo-1G-W8.md`) |
 | HO-052 | [Compito 1G-17 — accessi negati alla redazione](HO-052-accessi-negati-alla-redazione-1G-W8.md) | 1G | ✅ eseguito dall'agente il 2026-10-28 (DR-290): riuscito (`docs/qa/collaudo-1G-W8.md`) |
 | HO-053 | [Liberare memoria per la cattura integrale](HO-053-liberare-memoria-per-la-cattura-1G-W7.md) | 1G | ⏳ **aperto** — serve alla T4 della `1G-W7` |
-| HO-054 | [Incarico della verifica privacy e legale (MI-06)](HO-054-incarico-verifica-privacy-MI-06.md) | 1F | ⏳ **aperto** — ok del professionista sul documento riferito il 2026-11-06 (DR-377); servono le risposte scritte alle 13 domande prima della `1F-W6` |
+| HO-054 | [Incarico della verifica privacy e legale (MI-06)](HO-054-incarico-verifica-privacy-MI-06.md) | 1F | ✅ **parere ricevuto** il 2026-12-06 (`docs/legal/MI-06-risposte-operative-HO-054.md`, DR-449); decisioni DR-450–DR-453; altre regole e azioni del Centro nei round successivi |
 | HO-055 | [Liberare memoria per la cattura integrale della `1G-W9`](HO-055-liberare-memoria-per-la-cattura-1G-W9.md) | 1G | ⏳ **aperto** — serve alla T10 della `1G-W9` (2,3 GB liberi su 6) |
 | HO-056 | [Acquisto del server Aruba Cloud VPS O4A8](HO-056-acquisto-server-aruba-1F.md) | 1F | ✅ **eseguito** 2026-11-14 — data center `CZ-1` invece che in Italia (DR-334): difformità aperta, D329 |
 | HO-057 | [Liberare disco e riavviare Docker per le immagini](HO-057-liberare-disco-per-le-immagini-1F-W2.md) | 1F | ✅ **chiuso** 2026-11-05 — 122 GB liberi; snapshot di `node` troncato riparato |
