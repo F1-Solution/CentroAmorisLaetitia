@@ -49,6 +49,11 @@ Qualunque scostamento richiede una ADR approvata dall'utente.
 
 `source-private/` e `source-readonly/` **non si modificano mai**.
 
+Dal 2026-12-06 (DR-450, parere MI-06) i dati personali escono dallo sviluppo: `source-private/`
+va in un archivio cifrato fuori dalla cartella di lavoro (HO-073) e l'agente lavora solo
+sull'estratto del contenuto pubblico (HO-074), su conteggi e su dati sintetici. L'agente non apre
+compilazioni, utenti, log o dump completi, né nella sorgente né nei database locali.
+
 ## Privacy — non negoziabile
 
 Il Centro tratta dati di particolare delicatezza: consulenze familiari, minori,

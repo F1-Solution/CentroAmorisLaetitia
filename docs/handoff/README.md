@@ -80,6 +80,7 @@ Convenzione: `HO-<numero>-<argomento>.md`.
 | HO-070 | [Primo rilascio sullo staging e certificato vero](HO-070-primo-rilascio-staging-1F-W5.md) | 1F | ✅ **eseguito** 2026-12-05 — staging con il candidato `41fa537`, servizi healthy, certificato vero di Let's Encrypt |
 | HO-071 | [Chiave di rilascio rifatta con caricamento esatto](HO-071-chiave-di-rilascio-rifatta-1F-W5.md) | 1F | ✅ **eseguito** 2026-12-05 — impronte uguali, segreto caricato con `cmd`; rilascio ripetuto verde |
 | HO-072 | [Rilascio della produzione non pubblicata](HO-072-rilascio-produzione-non-pubblicata-1F-W5.md) | 1F | ✅ eseguito il 2026-12-05: run 47525344694 verde, 7 servizi healthy, nome della produzione vuoto, disponibili 6566 MB su 7941 |
+| HO-073 | [Dati reali fuori dallo sviluppo, parte 1: isolamento](HO-073-dati-reali-fuori-dallo-sviluppo-DR-450.md) | 1F | ⏳ **da eseguire** dal 2026-12-06 — archivio cifrato di `source-private/` e `.reference/`, elenco dei volumi, cancellazioni con conferma puntuale (DR-450) |
 
 ## Chiuse nel Round 3 del 2026-09-14
 
