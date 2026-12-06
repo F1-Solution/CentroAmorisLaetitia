@@ -13,7 +13,7 @@ Convenzione: `HO-<numero>-<argomento>.md`.
 | HO-003 | [Rimozione della pagina `phpinfo()` dalla produzione](HO-003-rimozione-phpinfo-produzione.md) | 1B | ✅ **risposto** — l'utente sceglie la protezione con password (DR-042). Prosegue in HO-005 |
 | HO-004 | [Scelta del design dell'area amministrativa](HO-004-scelta-ui-ux-area-amministrativa.md) | 1B | ✅ **chiuso** 2026-09-15 — DR-044…DR-048 |
 | HO-005 | [Protezione con password della pagina di diagnostica](HO-005-protezione-con-password-della-pagina-di-diagnostica.md) | 1C | ✅ **chiuso** 2026-09-15 — DR-049 |
-| HO-006 | [Prova a mano delle schermate della `1D-W9`](HO-006-prova-a-mano-delle-schermate-della-1D-W9.md) | 1D | ⏳ **aperto** — assorbito nel collaudo della `1G-W8` (DR-226): le sue sei prove sono distribuite in HO-040 e HO-049 (media), HO-041 (menu), HO-042 (SEO), HO-043 (redirect), HO-051 (impostazioni) |
+| HO-006 | [Prova a mano delle schermate della `1D-W9`](HO-006-prova-a-mano-delle-schermate-della-1D-W9.md) | 1D | ✅ **chiuso** 2026-12-06 senza esecuzione — assorbito nel collaudo della `1G-W8` (DR-226): le sue sei prove sono distribuite in HO-040 e HO-049 (media), HO-041 (menu), HO-042 (SEO), HO-043 (redirect), HO-051 (impostazioni) |
 | HO-007 | [Eseguire a mano le suite della `1D-W10`](HO-007-eseguire-le-suite-della-1D-W10.md) | 1D | ✅ **chiuso** 2026-09-30 — tutti i test passati |
 | HO-008 | [Conferma dell'import reale in locale](HO-008-conferma-import-reale-1D-W11.md) | 1D | ✅ **chiuso** 2026-10-04 — `apply` due volte, esito `success`; `import-completeness-report.md` |
 | HO-009 | [Entrare nell'area amministrativa locale](HO-009-entrare-nell-area-amministrativa-locale.md) | 1D | ✅ **chiuso** 2026-10-09 — l'utente è entrato nell'area amministrativa locale |
@@ -60,9 +60,9 @@ Convenzione: `HO-<numero>-<argomento>.md`.
 | HO-050 | [Compito 1G-15 — documento scaricabile e carosello](HO-050-documenti-e-caroselli-1G-W8.md) | 1G | ✅ eseguito dall'agente il 2026-10-28 (DR-290): riuscito (`docs/qa/collaudo-1G-W8.md`) |
 | HO-051 | [Compito 1G-16 — account, password e impostazioni del sito](HO-051-account-e-impostazioni-1G-W8.md) | 1G | ✅ eseguito dall'agente il 2026-10-28 (DR-290): riuscito con difficoltà (parte C) (`docs/qa/collaudo-1G-W8.md`) |
 | HO-052 | [Compito 1G-17 — accessi negati alla redazione](HO-052-accessi-negati-alla-redazione-1G-W8.md) | 1G | ✅ eseguito dall'agente il 2026-10-28 (DR-290): riuscito (`docs/qa/collaudo-1G-W8.md`) |
-| HO-053 | [Liberare memoria per la cattura integrale](HO-053-liberare-memoria-per-la-cattura-1G-W7.md) | 1G | ⏳ **aperto** — serve alla T4 della `1G-W7` |
+| HO-053 | [Liberare memoria per la cattura integrale](HO-053-liberare-memoria-per-la-cattura-1G-W7.md) | 1G | ✅ **chiuso** 2026-12-06 senza esecuzione — superato: la `1G` è approvata e la cattura non serve più |
 | HO-054 | [Incarico della verifica privacy e legale (MI-06)](HO-054-incarico-verifica-privacy-MI-06.md) | 1F | ✅ **parere ricevuto** il 2026-12-06 (`docs/legal/MI-06-risposte-operative-HO-054.md`, DR-449); decisioni DR-450–DR-453; altre regole e azioni del Centro nei round successivi |
-| HO-055 | [Liberare memoria per la cattura integrale della `1G-W9`](HO-055-liberare-memoria-per-la-cattura-1G-W9.md) | 1G | ⏳ **aperto** — serve alla T10 della `1G-W9` (2,3 GB liberi su 6) |
+| HO-055 | [Liberare memoria per la cattura integrale della `1G-W9`](HO-055-liberare-memoria-per-la-cattura-1G-W9.md) | 1G | ✅ **chiuso** 2026-12-06 senza esecuzione — superato: la `1G` è approvata e la cattura non serve più |
 | HO-056 | [Acquisto del server Aruba Cloud VPS O4A8](HO-056-acquisto-server-aruba-1F.md) | 1F | ✅ **eseguito** 2026-11-14 — data center `CZ-1` invece che in Italia (DR-334): difformità aperta, D329 |
 | HO-057 | [Liberare disco e riavviare Docker per le immagini](HO-057-liberare-disco-per-le-immagini-1F-W2.md) | 1F | ✅ **chiuso** 2026-11-05 — 122 GB liberi; snapshot di `node` troncato riparato |
 | HO-058 | [Acquisto della Storage Box Hetzner BX11](HO-058-acquisto-storage-box-hetzner-1F.md) | 1F | ✅ **eseguito** 2026-11-16 — Falkenstein, DPA concluso; revisione per DR-438 assorbita da HO-059 (2026-12-06) |
