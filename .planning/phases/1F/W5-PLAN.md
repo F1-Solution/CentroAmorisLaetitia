@@ -288,7 +288,7 @@ Se D296 = A, ogni passo che scrive sul server con la sua conferma:
   `check`.
 - [ ] Ripristino del backup vero nello staging (D298) e confronto con il riferimento: **zero
   differenze** (1F-2).
-- [ ] HO-059 §9: `check` e `restore` con la copia del Centro.
+- [ ] HO-059 §10: `check` e `restore` con la copia del Centro.
 - [ ] Smoke test sullo staging, adattati ai dati sintetici: home, una pagina, un articolo, un
   archivio, ricerca, 404; accesso con TOTP, una modifica di prova e il suo ripristino; media,
   redirect di un campione, certificato, console senza errori, `robots.txt`. Parità e monitoraggio
