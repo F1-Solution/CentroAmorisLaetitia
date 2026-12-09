@@ -66,7 +66,7 @@ Convenzione: `HO-<numero>-<argomento>.md`.
 | HO-056 | [Acquisto del server Aruba Cloud VPS O4A8](HO-056-acquisto-server-aruba-1F.md) | 1F | ✅ **eseguito** 2026-11-14 — data center `CZ-1` invece che in Italia (DR-334): difformità aperta, D329 |
 | HO-057 | [Liberare disco e riavviare Docker per le immagini](HO-057-liberare-disco-per-le-immagini-1F-W2.md) | 1F | ✅ **chiuso** 2026-11-05 — 122 GB liberi; snapshot di `node` troncato riparato |
 | HO-058 | [Acquisto della Storage Box Hetzner BX11](HO-058-acquisto-storage-box-hetzner-1F.md) | 1F | ✅ **eseguito** 2026-11-16 — Falkenstein, DPA concluso; revisione per DR-438 assorbita da HO-059 (2026-12-06) |
-| HO-059 | [Sotto-account, istantanee e chiavi dei backup](HO-059-chiavi-dei-backup-1F-W5.md) | 1F | ⏳ **da eseguire** dopo HO-076 — riscritto il 2026-12-06 per DR-456 e DR-457: §4–§8 li esegue l'agente (API Hetzner e script versione 2); a te gestore di password, due copie cifrate e consegna al Centro (DR-380) |
+| HO-059 | [Sotto-account, istantanee e chiavi dei backup](HO-059-chiavi-dei-backup-1F-W5.md) | 1F | 🔄 **in corso** dal 2026-12-09 (§4) — riscritto il 2026-12-06 per DR-456 e DR-457: §4–§8 li esegue l'agente (API Hetzner e script versione 2); a te gestore di password, due copie cifrate e consegna al Centro (DR-380) |
 | HO-060 | [Approvazione scritta del rischio residuo di DR-385](HO-060-approvazione-rischio-DR-385-1F-W4.md) | 1F | ✅ **chiuso** 2026-11-08 — approvato dal legale rappresentante (DR-394); originale fuori da Git |
 | HO-061 | [Azioni sul server nate dalla security review](HO-061-azioni-sul-server-dalla-security-review-1F-W5.md) | 1F | ⏳ **§5–§7 da eseguire** dopo HO-059 — li esegue l'agente (DR-456): controllo di `db-init`, firewall di `backup-out`, timer della pulizia |
 | HO-062 | [Indurimento e impianto del server](HO-062-indurimento-e-impianto-del-server-1F-W5.md) | 1F | ✅ **eseguito** 2026-11-21, con riserve — regola `OpenSSH` di `ufw` e controlli mancanti in HO-066; ingresso con Caddy 2.11.7 (D330) |
@@ -82,7 +82,7 @@ Convenzione: `HO-<numero>-<argomento>.md`.
 | HO-072 | [Rilascio della produzione non pubblicata](HO-072-rilascio-produzione-non-pubblicata-1F-W5.md) | 1F | ✅ eseguito il 2026-12-05: run 47525344694 verde, 7 servizi healthy, nome della produzione vuoto, disponibili 6566 MB su 7941 |
 | HO-073 | [Dati reali fuori dallo sviluppo, parte 1: isolamento](HO-073-dati-reali-fuori-dallo-sviluppo-DR-450.md) | 1F | ⏳ **da eseguire** dal 2026-12-06 — archivio cifrato di `source-private/` e `.reference/`, elenco dei volumi, cancellazioni con conferma puntuale (DR-450) |
 | HO-075 | [Timer del backup, rotazione e istantanee](HO-075-timer-del-backup-e-istantanee-1F-W5.md) | 1F | ⏳ **da eseguire** dopo HO-076, HO-059 e HO-061 §6 — esegue l'agente (DR-456); rotazione invariata 7/4 (DR-455); token Hetzner di sola lettura (DR-457) |
-| HO-076 | [Account `agente` sul server](HO-076-account-agente-sul-server-DR-456.md) | 1F | ⏳ **da eseguire** per primo — chiave con comando forzato, `sudo` solo per lo script dell'agente (DR-456) |
+| HO-076 | [Account `agente` sul server](HO-076-account-agente-sul-server-DR-456.md) | 1F | ✅ **eseguito** il 2026-12-09 — account `agente` attivo, script versione 2 e helper installati; `sudo -l` limitato allo script; comando rifiutato con codice 64 (DR-456) |
 
 ## Chiuse nel Round 3 del 2026-09-14
 

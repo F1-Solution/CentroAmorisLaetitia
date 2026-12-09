@@ -119,8 +119,8 @@ repository né nel verbale.
 ### 4.4 [agente] Verifica
 
 ```powershell
-$box = Invoke-RestMethod -Headers $h "$api/storage_boxes/$($box.id)"
-$box.storage_box.snapshot_plan | Format-List max_snapshots, hour, minute
+$info = (Invoke-RestMethod -Headers $h "$api/storage_boxes/$($box.id)").storage_box
+$info.snapshot_plan | Format-List max_snapshots, hour, minute
 $s = (Invoke-RestMethod -Headers $h "$api/storage_boxes/$($box.id)/subaccounts").subaccounts | Where-Object id -eq $sub.id
 $s.home_directory; $s.access_settings | Format-List
 ```

@@ -61,7 +61,7 @@
 <main>
   <h1>Stato delle fasi</h1>
   <p class="sub">Centro per la Famiglia Amoris Laetitia · aggiornato il <strong>2026-12-06</strong> ·
-    ultimo commit <code>4d54595</code> · fonti: <code>ROADMAP.md</code>, <code>PROGRESS.md</code>,
+    ultimo commit <code>99c02d4</code> · fonti: <code>ROADMAP.md</code>, <code>PROGRESS.md</code>,
     <code>.planning/phases/1F/W5-PLAN.md</code></p>
 
   <div class="gate"><strong>Gate pre-gestionale: non superato.</strong> 14 condizioni su 15 soddisfatte.
@@ -135,8 +135,8 @@
       <tr data-done><td><a href="handoff/HO-063-dns-dello-staging-1F-W5.md">HO-063</a></td><td>Record DNS dello staging, certificato di prova</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
       <tr data-done><td><a href="handoff/HO-070-primo-rilascio-staging-1F-W5.md">HO-070</a></td><td>Primo rilascio sullo staging e certificato vero (T7)</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
       <tr data-done><td><a href="handoff/HO-072-rilascio-produzione-non-pubblicata-1F-W5.md">HO-072</a></td><td>Rilascio della produzione non pubblicata (T8)</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
-      <tr><td><a href="handoff/HO-059-chiavi-dei-backup-1F-W5.md">HO-059</a></td><td>Sotto-account, istantanee e chiavi dei backup (T8, DR-438)</td><td><span class="s wait">dopo HO-076, eseguito dall'agente</span></td></tr>
-      <tr><td><a href="handoff/HO-076-account-agente-sul-server-DR-456.md">HO-076</a></td><td>Account <code>agente</code>: comando forzato, <code>sudo</code> solo per lo script (DR-456)</td><td><span class="s run">da eseguire</span> per primo</td></tr>
+      <tr><td><a href="handoff/HO-059-chiavi-dei-backup-1F-W5.md">HO-059</a></td><td>Sotto-account, istantanee e chiavi dei backup (T8, DR-438)</td><td><span class="s run">in corso</span> §4, token Read &amp; Write</td></tr>
+      <tr><td><a href="handoff/HO-076-account-agente-sul-server-DR-456.md">HO-076</a></td><td>Account <code>agente</code>: comando forzato, <code>sudo</code> solo per lo script (DR-456)</td><td><span class="s ok">eseguito</span> 2026-12-09</td></tr>
       <tr><td><a href="handoff/HO-075-timer-del-backup-e-istantanee-1F-W5.md">HO-075</a></td><td>Timer del backup e istantanee, eseguito dall'agente (T8, DR-455, DR-457)</td><td><span class="s wait">dopo HO-059 e HO-061 §6</span></td></tr>
       <tr data-done><td><a href="handoff/HO-071-chiave-di-rilascio-rifatta-1F-W5.md">HO-071</a></td><td>Chiave di rilascio rifatta con caricamento esatto</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
     </tbody>
@@ -149,8 +149,6 @@
     <thead><tr><th>#</th><th>Azione</th><th>Dove</th><th>Blocca</th></tr></thead>
     <tbody>
       <tr><td>1</td><td>HO-059 dopo HO-076: §4–§8 li eseguo io (token Hetzner <em>Read &amp; Write</em> da te); poi a te gestore di password, due copie cifrate, consegna al Centro</td><td><a href="handoff/HO-059-chiavi-dei-backup-1F-W5.md">HO-059</a></td><td>T8</td></tr>
-      <tr><td>0</td><td>Eseguire HO-076: account <code>agente</code> sul server (20 minuti)</td><td><a href="handoff/HO-076-account-agente-sul-server-DR-456.md">HO-076</a></td><td>HO-059, HO-061, HO-075 eseguiti dall'agente</td></tr>
-      <tr><td>1b</td><td>Confermare il commit di script, prove, HO-075 e HO-076</td><td>chat</td><td>HO-076</td></tr>
       <tr><td>2</td><td>Archivio cifrato di <code>source-private/</code> e <code>.reference/</code>, elenco dei volumi, poi cancellazioni con conferma (DR-450; volumi <code>wpref</code> compresi, DR-454)</td><td><a href="handoff/HO-073-dati-reali-fuori-dallo-sviluppo-DR-450.md">HO-073</a></td><td>parere MI-06 «subito»</td></tr>
       <tr class="muted"><td>poi</td><td>Decisioni D229 (PDF importati), D227 (sonda esterna), D230 (finestra del passaggio)</td><td>chat, quando le formulo</td><td>1F-W7, 1F-W8</td></tr>
     </tbody>
