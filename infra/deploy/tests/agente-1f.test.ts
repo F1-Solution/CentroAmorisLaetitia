@@ -72,7 +72,7 @@ const calls = (): string[] =>
     .filter((l) => l !== '');
 const reset = (): void => {
   bash(
-    `rm -f ${FINTO}/chiamate.log ${FINTO}/rc ${FINTO}/zfs ${FINTO}/home ${FINTO}/rete ${FINTO}/radice ${FINTO}/ssh-rc ${FINTO}/fw-rc ${FINTO}/keyscan-male ${FINTO}/keyscan-due ${FINTO}/rete-radice ${FINTO}/zfs-publickey ${FINTO}/pulizia-male ${FINTO}/zfs-elenco ${FINTO}/zfs-scrivibile; true`,
+    `rm -f ${FINTO}/chiamate.log ${FINTO}/rc ${FINTO}/zfs ${FINTO}/home ${FINTO}/rete ${FINTO}/radice ${FINTO}/ssh-rc ${FINTO}/fw-rc ${FINTO}/keyscan-male ${FINTO}/keyscan-due ${FINTO}/rete-radice ${FINTO}/zfs-publickey ${FINTO}/pulizia-male ${FINTO}/zfs-elenco ${FINTO}/zfs-scrivibile ${FINTO}/mkdir-msg; true`,
   );
 };
 const jsonLines = (r: Result): Record<string, unknown>[] =>
@@ -125,6 +125,7 @@ case "$cmd" in
     [ -e ${FINTO}/rete ] && { echo "Connection closed" >&2; exit 255; }
     [ -e ${FINTO}/zfs-publickey ] && { echo "Permission denied (publickey)." >&2; exit 255; }
     [ -e ${FINTO}/zfs-scrivibile ] && exit 0
+    [ -e ${FINTO}/mkdir-msg ] && { cat ${FINTO}/mkdir-msg >&2; exit 1; }
     echo "remote mkdir \"$arg\": Permission denied" >&2; exit 1 ;;
 esac
 case "$arg" in
@@ -316,7 +317,7 @@ describe('comandi consentiti', () => {
   it('versione', () => {
     const r = agente('versione');
     expect(r.status, r.stderr).toBe(0);
-    expect(jsonLines(r)).toEqual([{ comando: 'versione', versione: 3 }]);
+    expect(jsonLines(r)).toEqual([{ comando: 'versione', versione: 4 }]);
   });
 
   it('stato usa la cartella reale del rilascio, non «corrente», e stampa servizi e salute', () => {
@@ -379,7 +380,7 @@ describe('comandi consentiti', () => {
     bash('touch /etc/systemd/system/amoris-backup-out-production.service');
     const r = agente('timer installa');
     expect(r.status, r.stderr).toBe(0);
-    expect(jsonLines(r)).toEqual([{ comando: 'timer installa', esito: 'ok', versione: 3 }]);
+    expect(jsonLines(r)).toEqual([{ comando: 'timer installa', esito: 'ok', versione: 4 }]);
     const units = bash(
       'cd /etc/systemd/system && cat amoris-backup.service amoris-backup.timer amoris-backup-check.service amoris-backup-check.timer',
     );
@@ -467,6 +468,34 @@ describe('istantanee confine', () => {
     expect(r.status).toBe(1);
     expect(jsonLines(r)[0]).toMatchObject({ esito: 'errore', visibile: '/.zfs' });
     expect(calls().filter((l) => /mkdir|rm|rename/.test(l))).toEqual([]);
+  });
+
+  it('mkdir rifiutato con «Operation unsupported» o «not permitted» conta come rifiuto del server', () => {
+    for (const msg of [
+      'remote mkdir "/x": Operation unsupported',
+      "Couldn't create directory: Operation not permitted",
+    ]) {
+      reset();
+      bash(`cat > ${FINTO}/mkdir-msg`, [], msg);
+      const r = agente('istantanee confine');
+      expect(r.status, r.stdout).toBe(0);
+      expect(jsonLines(r)[0]).toMatchObject({ esito: 'ok', scrittura: 'rifiutata' });
+    }
+  });
+
+  it('una risposta non riconosciuta dà rete con la fase e il messaggio ripulito', () => {
+    reset();
+    bash(`cat > ${FINTO}/mkdir-msg`, [], 'Qualcosa di "strano" {x}');
+    const r = agente('istantanee confine');
+    expect(r.status).toBe(1);
+    expect(jsonLines(r)[0]).toEqual({
+      comando: 'istantanee confine',
+      esito: 'errore',
+      codice: 1,
+      passo: 'rete',
+      fase: 'mkdir',
+      messaggio: 'Qualcosa di strano x',
+    });
   });
 
   it('fallisce se il server accetta la scrittura nelle istantanee, senza tentare di rimediare', () => {

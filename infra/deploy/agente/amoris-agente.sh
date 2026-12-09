@@ -18,7 +18,7 @@ HOME=/root
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export LC_ALL HOME PATH
 
-VERSIONE=3
+VERSIONE=4
 SE=/opt/amoris/agente/amoris-agente
 ASKPASS=/opt/amoris/agente/amoris-askpass
 RADICE=/opt/amoris
@@ -381,7 +381,14 @@ case $VERBO in
     # Il rifiuto deve venire dal server SFTP; una chiave rifiutata o una connessione caduta non valgono.
     rifiuto_del_server() {
       ! grep -qi 'publickey\|connection\|timed out\|host key' "$REG.sf" &&
-        grep -qi 'not found\|no such file\|can.t ls\|permission denied\|failure\|read-only\|couldn.t create' "$REG.sf"
+        grep -qi 'not found\|no such file\|can.t ls\|denied\|not permitted\|unsupported\|failure\|read-only\|couldn.t create' "$REG.sf"
+    }
+    # Risposta non riconosciuta: errore con la fase e l'ultima riga di sftp, ripulita (nessun segreto passa da sftp).
+    ko_rete() {
+      m=$(grep -v '^[[:space:]]*$' "$REG.sf" | tail -n 1 | tr -cd 'A-Za-z0-9 .:/_-' | cut -c1-120)
+      rm -f "$REG.sf" "$REG.casa"
+      printf '{"comando":"%s","esito":"errore","codice":1,"passo":"rete","fase":"%s","messaggio":"%s"}\n' "$CMD" "$1" "$m"
+      exit 1
     }
     # DR-438 e DR-459, criterio W5-6: con la chiave del server non si esce dalla cartella del sotto-account,
     # `.zfs` non compare negli elenchi e il server rifiuta la scrittura nelle istantanee; non si cancella mai nulla.
@@ -399,13 +406,12 @@ case $VERBO in
           exit 1
         fi
       elif ! rifiuto_del_server; then
-        rm -f "$REG.sf" "$REG.casa"
-        json_ko 1 rete
+        ko_rete "ls $d"
       fi
     done
     rm -f "$REG.casa"
     # Cartella nascosta dalla console: `.zfs` non compare nell'elenco completo della radice.
-    sf 'ls -1a /' || { rm -f "$REG.sf"; json_ko 1 rete; }
+    sf 'ls -1a /' || ko_rete 'ls -1a /'
     if grep -Eq '(^|/)\.zfs/?$' "$REG.sf"; then
       rm -f "$REG.sf"
       printf '{"comando":"%s","esito":"errore","visibile":"/.zfs"}\n' "$CMD"
@@ -418,12 +424,12 @@ case $VERBO in
       printf '{"comando":"%s","esito":"errore","scrivibile":"/.zfs/snapshot"}\n' "$CMD"
       exit 1
     fi
-    rifiuto_del_server || { rm -f "$REG.sf"; json_ko 1 rete; }
+    rifiuto_del_server || ko_rete mkdir
     # Raggiungibile per percorso: solo un'informazione, la sola lettura non è un rischio (DR-459).
     if sf 'ls -1 /.zfs/snapshot'; then
       pp=true
     else
-      rifiuto_del_server || { rm -f "$REG.sf"; json_ko 1 rete; }
+      rifiuto_del_server || ko_rete 'ls /.zfs/snapshot'
       pp=false
     fi
     rm -f "$REG.sf"
