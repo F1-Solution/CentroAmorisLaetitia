@@ -1,28 +1,23 @@
 # HO-059 — Sotto-account, istantanee e chiavi dei backup (Fase 1F, W5, T8)
 
-**Stato:** ⏳ **da eseguire**. Rivisto il 2026-12-06 per DR-438: il server entra nella Storage Box
-con un **sotto-account** limitato alla cartella del repository, e la Storage Box fa **istantanee
-giornaliere**, 10 tenute. Assorbe la revisione di HO-058 prevista dalla T8. La produzione non
-pubblicata è sul server (HO-072).
+**Stato:** ⏳ **da eseguire** dopo HO-076. Riscritto il 2026-12-06 per DR-456 e DR-457: dal §4 al §8
+**esegue l'agente**, con l'API Hetzner e l'account `agente`. A te restano il token Hetzner, le due
+conferme, il gestore di password, le due copie cifrate e la consegna al Centro (§9 e §10).
 
 **Scopo:**
 
-1. creare il sotto-account del server e il calendario delle istantanee;
-2. creare la password del repository restic e la chiave SSH del sotto-account, e metterle sul
-   server;
+1. creare il sotto-account del server e il calendario delle istantanee (DR-438);
+2. creare sul server la chiave SSH del sotto-account e la password del repository restic;
 3. creare il repository (`init`);
 4. custodire **due copie cifrate** delle chiavi fuori dal server e fuori dai backup, una al
    manutentore e una al Centro (DR-380), e provare il ripristino con la copia del Centro.
 
 Senza la password e la chiave, i backup non si leggono.
 
-**Stile:** una azione per passo, forma imperativa. Un'AVVERTENZA indica un rischio per i dati o per
-la sicurezza. Un'ATTENZIONE indica un rischio di perdere l'accesso ai backup.
+**Dove si lavora:** **[agente]** dal PC, con l'API Hetzner e `ssh amoris-agente`; **[tu]** nella
+console Hetzner, sul server come `gestore` (§9) e sul PC in PowerShell.
 
-**Dove si lavora:** **[Console]** nella Console di Hetzner, dal browser; **[server]** sul server,
-in `bash`, come `gestore`; **[PC]** sul computer del manutentore, in PowerShell.
-
-**Tempo:** 90 minuti, più la consegna al Centro (§10).
+**Tempo:** 15 minuti con l'agente, poi 45 minuti per copie e consegna (§9 e §10).
 
 ---
 
@@ -32,296 +27,256 @@ in `bash`, come `gestore`; **[PC]** sul computer del manutentore, in PowerShell.
 |---|---|---|
 | D192 | Backup fuori dal server, cifrati prima dell'invio | **DR-298** |
 | D224 | Destinazione e strumento | **DR-335**: Hetzner Storage Box, restic via SFTP |
-| D262 | Ambienti sottoposti a backup | **DR-372**: solo la produzione. Lo staging riceve i ripristini: le sue chiavi arrivano con l'handoff della T9 |
-| D268 | Custodia della password e della chiave SSH | **DR-380**: due copie cifrate, una al manutentore e una al Centro; prova di ripristino con la copia del Centro prima dei dati reali |
-| D301 | Accessi e istantanee della Storage Box | **DR-438**: sotto-account limitato alla cartella del repository; utente principale solo nel gestore di password; istantanee giornaliere, 10 tenute (al massimo 10 giorni, sotto i 35 di DR-379) |
-| — | Parere MI-06, punti 7b e 12 | la chiave non dipende da una sola persona; recupero provato |
+| D262 | Ambienti sottoposti a backup | **DR-372**: solo la produzione; lo staging riceve i ripristini (T9) |
+| D268 | Custodia della password e della chiave SSH | **DR-380**: due copie cifrate, una al manutentore e una al Centro; prova con la copia del Centro prima dei dati reali |
+| D301 | Accessi e istantanee della Storage Box | **DR-438**: sotto-account limitato alla cartella del repository; utente principale solo nel gestore di password; istantanee giornaliere, 10 tenute |
+| D338, D341 | Rotazione | **DR-452** e **DR-455**: restic 7 giornalieri e 4 settimanali; massimo effettivo entro 35 giorni |
+| D342 | Chi esegue i comandi sul server | **DR-456**: account `agente`, solo lo script `amoris-agente` |
+| D343 | Console Hetzner | **DR-457**: API con un token temporaneo |
 
 **Perché il sotto-account:** il server conosce solo il sotto-account. Se il server viene
 compromesso, l'attaccante vede e può cancellare il repository, ma non le istantanee. Quelle si
-gestiscono solo dalla Console, con l'utente principale, che non sta sul server.
+gestiscono solo dalla console o dall'API, con credenziali che non stanno sul server.
 
 ## 2. Prerequisiti
 
-- [ ] HO-058 eseguito (2026-11-16): accesso alla Console di Hetzner; nella Storage Box SSH support
-      ed External reachability attivi.
-- [ ] Password «Storage Box Amoris — utente principale» nel gestore di password. Serve solo per la
-      Console, **non** si scrive sul server.
-- [ ] Produzione rilasciata (HO-072). `/opt/amoris/segreti/production.env` (`<file-ambiente>`)
-      contiene già le righe **vuote** `RESTIC_PASSWORD=`, `BACKUP_SFTP_HOST=`,
-      `BACKUP_SFTP_USER=`, `BACKUP_SFTP_PATH=`, `BACKUP_SSH_KEY_PATH=` e
-      `BACKUP_KNOWN_HOSTS_PATH=` (HO-069 §4.1), e le righe `BACKUP_OUT_SUBNET` e `BACKUP_OUT_BRIDGE`
-      compilate (HO-061 §4).
-- [ ] Sul PC: OpenSSH (`ssh`, `scp`) e 7-Zip.
+- [ ] HO-076 eseguito con lo script **versione 2**: `ssh amoris-agente versione` risponde
+      `{"comando":"versione","versione":2}`.
+- [ ] Produzione rilasciata (HO-072). `/opt/amoris/segreti/production.env` contiene le righe
+      `BACKUP_OUT_SUBNET` e `BACKUP_OUT_BRIDGE` compilate (HO-061 §4).
+- [ ] Sul PC: 7-Zip, OpenSSH e PowerShell 7.4 o successivo (`$PSVersionTable.PSVersion`): serve per
+      `RandomNumberGenerator.GetString`.
 - [ ] Una persona del Centro che custodisce la copia istituzionale, e un supporto per consegnargliela
       (per esempio una chiavetta USB).
 - [ ] Un canale **diverso** per consegnare la parola d'ordine della copia del Centro (busta chiusa o
       gestore di password del Centro): mai insieme al supporto.
 
-## 3. Regole di sicurezza per tutto il documento
+## 3. Regole di sicurezza
 
-> **AVVERTENZA:** Non inviare all'agente password, chiavi private, parole d'ordine o il contenuto
-> dei file di chiavi. L'agente non deve riceverli (`deployment-gate`).
+> **AVVERTENZA:** La password del repository nasce sul server e **non** passa mai dall'agente: lo
+> script la scrive nel file dei segreti senza stamparla (DR-456). La leggi solo tu, al §9.
+
+> **AVVERTENZA:** La password del sotto-account la genera l'agente e serve **una volta**, per
+> installare la chiave (§6). Subito dopo l'agente la sostituisce con una nuova che nessuno conosce.
+> Per una rotazione futura se ne crea un'altra.
+
+> **AVVERTENZA:** Il token del §4 può cancellare sotto-account e istantanee. Crealo solo per questo
+> handoff e revocalo al §8, anche se qualcosa va male.
 
 > **AVVERTENZA:** Non scrivere password o chiavi in Git, nei log, nei messaggi di commit, nelle
 > email o in chat. Non salvarle dentro la cartella del repository.
 
-> **AVVERTENZA:** La password dell'utente principale della Storage Box non va mai sul server, né
-> in un comando eseguito sul server.
-
 > **ATTENZIONE:** Se perdi la password del repository, i backup non si leggono più e non c'è modo
 > di recuperarli. Per questo servono due copie in mani diverse.
 
-I nomi dei menu della Console possono cambiare. Se un nome è diverso, segui il senso del passo e
-annota la differenza nella segnalazione (§13).
+## 4. Sotto-account e istantanee [agente, API]
 
-## 4. Procedura A — Sotto-account e istantanee [Console]
+### 4.1 [tu] Token temporaneo
 
-### A1 — Crea il sotto-account del server
+1. Nella console Hetzner apri il progetto della Storage Box `amoris-backup`, poi **Security → API
+   tokens → Generate API token**. Descrizione: `amoris-HO-059`; permessi: **Read & Write**.
+2. In una **nuova** finestra PowerShell, prima di avviare la sessione dell'agente:
 
-1. Apri la Console di Hetzner e la Storage Box `amoris-backup` (il nome scelto in HO-058).
-2. Apri la scheda **Sub-accounts** e scegli **Create sub-account**.
-3. Compila:
-
-   | Campo | Valore |
-   |---|---|
-   | Base directory | `amoris-produzione` |
-   | Description | `server Amoris, produzione` |
-   | SSH support | attivo |
-   | External reachability | attivo (il server è da Aruba, fuori dalla rete di Hetzner) |
-   | Samba, WebDAV | disattivi |
-   | Read-only | **disattivo**: il server scrive i backup |
-   | Password | generata dal gestore di password, almeno 24 caratteri |
-
-4. Salva la password nel gestore, nella voce «Storage Box Amoris — sotto-account produzione».
-   Serve solo per installare la chiave (§6) e per le rotazioni.
-5. Annota il **nome utente** del sotto-account (della forma `<utente-principale>-sub1`) e il suo
-   **server** (della forma `<utente-principale>-sub1.your-storagebox.de`). Non sono segreti, ma non
-   vanno nel repository. Nel resto del documento sono `<utente-sub>` e `<host-sub>`.
-
-**Esito atteso:** il sotto-account compare nell'elenco con la sua cartella. Se la Console chiede di
-creare prima la cartella, creala con lo stesso nome dal file manager della Console, poi ripeti.
-
-### A2 — Attiva le istantanee giornaliere
-
-1. Apri la scheda **Snapshots** della stessa Storage Box.
-2. Apri le **istantanee automatiche** (snapshot plan) e compila:
-
-   | Campo | Valore |
-   |---|---|
-   | Frequenza | ogni giorno |
-   | Ora | 05:00 (ora indicata dalla Console; annota se è UTC o ora locale) |
-   | Numero massimo di istantanee | 10 |
-
-3. Salva.
-
-**Perché alle 05:00:** il backup notturno si programmerà prima (timer della T8), così l'istantanea
-contiene il backup appena fatto.
-
-**Esito atteso:** il piano risulta attivo, ogni giorno, massimo 10. La prima istantanea compare
-dopo la prossima ora programmata: la controlli nella segnalazione della T8 sui timer, non ora.
-
-### A3 — Lascia l'utente principale fuori dal server
-
-Non installare chiavi sull'utente principale e non scriverne la password sul server. L'utente
-principale serve solo per la Console: istantanee, sotto-account e ripristini da un'istantanea.
-
-## 5. Procedura B — Fissa la chiave dell'host del sotto-account [server]
-
-Questo passo evita di fidarsi di un server falso: la chiave dell'host si fissa **prima** di
-collegarsi con la password.
-
-1. Crea la cartella delle chiavi:
-
-   ```bash
-   sudo install -d -m 0755 /etc/amoris/backup-chiavi
+   ```powershell
+   $env:AMORIS_HETZNER_API_TOKEN = Read-Host -Prompt 'Token' -MaskInput
+   claude
    ```
 
-2. Leggi la chiave dell'host del sotto-account sulla porta 23:
+### 4.2 Conferma
 
-   ```bash
-   cd /etc/amoris/backup-chiavi
-   ssh-keyscan -p 23 -t ed25519 "<host-sub>" | sudo tee known_hosts >/dev/null
-   ```
+| | |
+|---|---|
+| Azioni | creazione del sotto-account `amoris-produzione` e attivazione del piano delle istantanee |
+| Impatto | nuovo accesso alla Storage Box, limitato alla sua cartella; istantanee ogni giorno alle 05:00, 10 tenute |
+| Ritorno indietro | cancellazione del sotto-account e disattivazione del piano, con l'API o dalla console |
+| Verifica | §4.4 e §7 |
 
-3. Mostra l'impronta:
+Per confermare scrivi in chat: «Confermo sotto-account e istantanee».
 
-   ```bash
-   ssh-keygen -lf known_hosts
-   ```
+### 4.3 [agente] Creazione
 
-4. Apri la documentazione di Hetzner sulle impronte delle chiavi dell'host delle Storage Box.
-   Confronta l'impronta SHA256 per `ssh-ed25519`.
-5. Se le impronte sono **uguali**, continua. Se sono diverse, **fermati** (§11).
+Indirizzi e campi vengono dal client ufficiale `hcloud-python`. Il primo comando li verifica:
+con un `404` l'agente si ferma e controlla la documentazione Hetzner.
 
-**Esito atteso:** il file `known_hosts` contiene una riga che comincia con
-`[<host-sub>]:23 ssh-ed25519`. La forma con le parentesi quadre e la porta è obbligatoria: senza,
-la verifica dell'host nel contenitore fallisce.
-
-## 6. Procedura C — Crea la chiave SSH e installala sul sotto-account [server]
-
-1. Crea la coppia di chiavi, **senza** frase d'accesso, perché il backup parte da solo:
-
-   ```bash
-   cd /etc/amoris/backup-chiavi
-   sudo ssh-keygen -t ed25519 -N '' -C amoris-backup -f ssh_key
-   ```
-
-2. Installa la chiave pubblica sul sotto-account. Il comando chiede la password «Storage Box
-   Amoris — sotto-account produzione» del gestore. **Non** quella dell'utente principale:
-
-   ```bash
-   sudo cat ssh_key.pub | ssh -p 23 -o UserKnownHostsFile=/etc/amoris/backup-chiavi/known_hosts -o StrictHostKeyChecking=yes "<utente-sub>@<host-sub>" install-ssh-key
-   ```
-
-3. Dai i permessi giusti. Il contenitore gira con l'utente **10003** e deve leggere i file:
-
-   ```bash
-   sudo chown 10003:10003 ssh_key ssh_key.pub known_hosts
-   sudo chmod 0400 ssh_key
-   sudo chmod 0444 ssh_key.pub known_hosts
-   ```
-
-4. Controlla che la chiave entri senza password:
-
-   ```bash
-   sudo ssh -p 23 -i ssh_key -o IdentitiesOnly=yes -o BatchMode=yes -o UserKnownHostsFile=known_hosts -o StrictHostKeyChecking=yes "<utente-sub>@<host-sub>" ls -la
-   ```
-
-**Esito atteso:** il passo 4 mostra la cartella del sotto-account (al massimo `.ssh`), senza
-chiedere password e senza avvisi sulla chiave dell'host.
-
-## 7. Procedura D — Prova che il server resta nella sua cartella [server]
-
-Questi comandi provano il criterio W5-6: con la chiave del server non si esce dalla cartella del
-sotto-account e non si raggiungono le istantanee. `S` è il comando SSH del passo 4 della §6:
-
-```bash
-cd /etc/amoris/backup-chiavi
-S="sudo ssh -p 23 -i ssh_key -o IdentitiesOnly=yes -o BatchMode=yes -o UserKnownHostsFile=known_hosts -o StrictHostKeyChecking=yes <utente-sub>@<host-sub>"
-$S ls -la /; echo "uscita $?"
-$S ls -la ..; echo "uscita $?"
-$S ls -la /.zfs/snapshot; echo "uscita $?"
+```powershell
+$api = 'https://api.hetzner.com/v1'
+$h = @{ Authorization = "Bearer $env:AMORIS_HETZNER_API_TOKEN"; 'Content-Type' = 'application/json' }
+$box = (Invoke-RestMethod -Headers $h "$api/storage_boxes").storage_boxes | Where-Object name -eq 'amoris-backup'
+$pw = [System.Security.Cryptography.RandomNumberGenerator]::GetString('ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', 28) + '#7aA'
+$corpo = @{
+  home_directory = 'amoris-produzione'; password = $pw; description = 'server Amoris, produzione'
+  access_settings = @{ ssh_enabled = $true; reachable_externally = $true; samba_enabled = $false; webdav_enabled = $false; readonly = $false }
+} | ConvertTo-Json
+$sub = (Invoke-RestMethod -Method Post -Headers $h -Body $corpo "$api/storage_boxes/$($box.id)/subaccounts").subaccount
+$piano = @{ max_snapshots = 10; hour = 5; minute = 0; day_of_week = $null; day_of_month = $null } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Headers $h -Body $piano "$api/storage_boxes/$($box.id)/actions/enable_snapshot_plan" | Out-Null
 ```
 
-**Esito atteso:**
+L'agente non stampa né il token né `$pw`. Del sotto-account usa solo il nome utente
+(`$sub.username`, della forma `u<numero>-sub<numero>`). Il nome non è un segreto, ma non va nel
+repository né nel verbale.
 
-- i primi due comandi mostrano **solo** il contenuto della cartella del sotto-account, la stessa
-  della §6, oppure un errore. Non devono comparire altre cartelle della Storage Box;
-- il terzo risponde con un errore («No such file or directory» o simile) e un'uscita diversa da 0.
+### 4.4 [agente] Verifica
 
-Se compare una cartella che non è del sotto-account, o il terzo elenca istantanee, **fermati**
-(§11).
+```powershell
+$box = Invoke-RestMethod -Headers $h "$api/storage_boxes/$($box.id)"
+$box.storage_box.snapshot_plan | Format-List max_snapshots, hour, minute
+$s = (Invoke-RestMethod -Headers $h "$api/storage_boxes/$($box.id)/subaccounts").subaccounts | Where-Object id -eq $sub.id
+$s.home_directory; $s.access_settings | Format-List
+```
 
-## 8. Procedura E — Password del repository, file d'ambiente e `init` [server]
+**Esito atteso:** piano con `max_snapshots 10`, `hour 5`, `minute 0`; sotto-account con cartella
+`amoris-produzione`, SSH ed esterno attivi, Samba, WebDAV e sola lettura disattivi. L'ora del piano
+è in UTC: le 05:00 UTC sono le 06:00 o le 07:00 in Italia, sempre dopo il backup delle 02:00.
 
-1. Crea la password del repository:
+## 5. Chiave dell'host e destinazione [agente]
 
-   ```bash
-   umask 077
-   openssl rand -hex 32 > ~/restic-password.txt
-   cat ~/restic-password.txt
-   ```
+Per confermare scrivi in chat: «Confermo chiavi e init». La conferma copre i §5, §6 e §8, ma il §6
+parte solo dopo la tua conferma dell'impronta (sotto).
 
-2. Nel gestore di password, crea la voce «Backup Amoris — password del repository» e incolla il
-   valore.
-3. Apri il file d'ambiente con `sudoedit /opt/amoris/segreti/production.env`. Le righe esistono
-   già, **vuote**: completale, non aggiungerne di nuove.
+```powershell
+ssh amoris-agente sottoaccount imposta $($sub.username)
+ssh amoris-agente host-chiave fissa
+```
 
-   ```text
-   RESTIC_PASSWORD=<valore del passo 1>
-   BACKUP_SFTP_HOST=<host-sub>
-   BACKUP_SFTP_USER=<utente-sub>
-   BACKUP_SFTP_PATH=repo
-   BACKUP_SSH_KEY_PATH=/etc/amoris/backup-chiavi/ssh_key
-   BACKUP_KNOWN_HOSTS_PATH=/etc/amoris/backup-chiavi/known_hosts
-   ```
+- `sottoaccount imposta` scrive nel file dei segreti `BACKUP_SFTP_USER`, `BACKUP_SFTP_HOST`
+  (`<utente>.your-storagebox.de`), `BACKUP_SFTP_PATH=repo` e i percorsi della chiave e di
+  `known_hosts`. Completa le righe vuote, aggiunge quelle mancanti e conserva proprietario e permessi.
+- `host-chiave fissa` legge la chiave `ssh-ed25519` dell'host sulla porta 23. La scrive in
+  `/etc/amoris/backup-chiavi/known_hosts`, nella forma `[<host>]:23 ssh-ed25519 …`, e stampa
+  l'impronta SHA256.
 
-   `BACKUP_SFTP_PATH` è relativo alla cartella del sotto-account: il repository sta in
-   `amoris-produzione/repo`. La porta 23 è già il valore predefinito.
+**[tu]** Confronta l'impronta stampata con quella `ED25519` pubblicata da Hetzner nella pagina sulle
+chiavi dell'host delle Storage Box: l'agente ti dà il collegamento. Se coincidono, scrivi in chat
+«Confermo l'impronta». Se **non** coincidono, fermati e cancella il file con `gestore` (§11). Il
+controllo è tuo perché la prima connessione si fida dell'host: con un'impronta falsa il §6
+consegnerebbe la password del sotto-account a un server falso.
 
-4. Controlla, senza stampare valori:
+Un `known_hosts` esistente non si sovrascrive mai. Se appartiene a un altro host, lo script si ferma
+con `"passo":"known_hosts-altro-host"`.
 
-   ```bash
-   F=/opt/amoris/segreti/production.env
-   for k in RESTIC_PASSWORD BACKUP_SFTP_HOST BACKUP_SFTP_USER BACKUP_SFTP_PATH BACKUP_SSH_KEY_PATH BACKUP_KNOWN_HOSTS_PATH; do printf '%s %s %s\n' "$k" "$(sudo grep -c "^$k=" "$F")" "$(sudo grep -c "^$k=." "$F")"; done
-   sudo stat -c '%U:%G %a' "$F"
-   ```
+## 6. Chiave SSH del sotto-account [agente]
 
-   **Esito atteso:** sei righe `<chiave> 1 1`; poi `root:deploy 640`.
+```powershell
+ssh amoris-agente chiavi prepara
+$pw | ssh amoris-agente chiave installa
+$nuova = [System.Security.Cryptography.RandomNumberGenerator]::GetString('ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', 28) + '#7aA'
+$az = (Invoke-RestMethod -Method Post -Headers $h -Body (@{ password = $nuova } | ConvertTo-Json) "$api/storage_boxes/$($box.id)/subaccounts/$($sub.id)/actions/reset_subaccount_password").action
+$pw = $null; $nuova = $null
+"azione: $($az.command) $($az.status)"
+```
 
-5. Crea il repository dal rilascio in uso:
+- `chiavi prepara` crea `/etc/amoris/backup-chiavi/ssh_key`, senza frase d'accesso perché il backup
+  parte da solo. La assegna all'utente 10003 del contenitore (chiave `0400`, pubblica `0444`) e
+  stampa solo l'impronta.
+- `chiave installa` riceve la password sull'ingresso standard e la passa a `ssh` solo tramite
+  `SSH_ASKPASS`, mai in argomenti o file. Installa la chiave con `install-ssh-key`, verificando
+  l'host con il `known_hosts` del §5. Poi controlla che la chiave entri **senza** password.
+- L'ultima chiamata sostituisce la password del sotto-account con una nuova, che nessuno conserva.
+  L'agente controlla che lo stato dell'azione non sia `error`.
 
-   ```bash
-   R=$(sudo readlink -f /opt/amoris/rilasci/production/corrente)
-   sudo docker compose -f "$R/infra/deploy/compose.yml" --env-file /opt/amoris/segreti/production.env --env-file "$R/rilascio.env" --profile backup run --rm --no-deps backup init
-   ```
+Subito dopo, **[tu]** revoca il token: console Hetzner, **Security → API tokens**, elimina
+`amoris-HO-059`. I paragrafi successivi non lo usano. Chiudi la finestra PowerShell del §4.1 quando
+l'agente ha finito il §8.
 
-**Esito atteso:** una riga JSON con `"outcome":"ok"` e `"repository":"created"`. Se il repository
-esiste già, `"repository":"present"`.
+**Esito atteso:** `{"comando":"chiave installa","esito":"ok"}`. Se la chiamata di sostituzione
+risponde `404`, il percorso dell'API è diverso: cambi tu la password del sotto-account nella console,
+con un valore nuovo del gestore di password.
 
-Il firewall della rete `backup-out` (HO-061 §6) si applica **dopo** questo handoff: legge
+## 7. Prova che il server resta nella sua cartella [agente]
+
+Criterio W5-6: con la chiave del server non si esce dalla cartella del sotto-account e non si
+raggiungono le istantanee.
+
+```powershell
+ssh amoris-agente istantanee confine
+```
+
+Lo script elenca la propria cartella. Poi controlla che `ls /` e `ls ..` mostrino la **stessa**
+cartella, e che `ls /.zfs/snapshot` e `ls /.zfs` siano rifiutati dal server.
+
+**Esito atteso:** `{"comando":"istantanee confine","esito":"ok","visibili":false}`. Con
+`"fuori_cartella"` o `"visibile"` lo script si ferma senza toccare nulla: vedi §11.
+
+## 8. Password del repository e `init` [agente]
+
+```powershell
+ssh amoris-agente password-repository crea
+ssh amoris-agente init
+```
+
+- `password-repository crea` genera 64 cifre esadecimali con `openssl rand -hex 32` e le scrive in
+  `RESTIC_PASSWORD`, senza stamparle. Se la password esiste già, non la cambia.
+- `init` crea il repository dal rilascio in uso.
+
+**Esito atteso:** `{"comando":"password-repository crea","esito":"ok","password":"creata"}`; poi una
+riga JSON con `"outcome":"ok"` e `"repository":"created"` (`"present"` se esisteva già).
+
+Il firewall della rete `backup-out` (HO-061 §6) si applica **dopo** questo paragrafo: legge
 `BACKUP_SFTP_HOST`, che prima era vuoto.
 
-## 9. Procedura F — Prepara le due copie cifrate
+## 9. [tu] Le due copie cifrate
 
 Le copie contengono la password del repository, la chiave SSH privata e pubblica e il
-`known_hosts`. **Mai** una copia si tiene sul server o in un backup. La password del sotto-account
-resta nel gestore di password: con la chiave non serve.
+`known_hosts`. **Mai** una copia si tiene sul server o in un backup.
 
-### F1 — Raccogli i file [server]
+### 9.1 Raccogli i file [server, come `gestore`]
 
 ```bash
+umask 077
+sudo sed -n 's/^RESTIC_PASSWORD=//p' /opt/amoris/segreti/production.env > ~/restic-password.txt
+wc -c < ~/restic-password.txt
 sudo tar -C /etc/amoris/backup-chiavi -cf ~/chiavi-backup.tar ssh_key ssh_key.pub known_hosts
 sudo chown "$USER" ~/chiavi-backup.tar
 tar -rf ~/chiavi-backup.tar -C ~ restic-password.txt
 ```
 
-### F2 — Porta il pacchetto sul PC [PC]
+**Esito atteso:** `wc -c` stampa `65` (64 cifre e l'a capo).
 
-1. Apri PowerShell sul PC. Crea una cartella **fuori da qualunque repository**:
+Poi mostra la password e copiala nel gestore di password, nella voce «Backup Amoris — password del
+repository»:
 
-   ```powershell
-   $cartella = Join-Path $env:USERPROFILE 'amoris-chiavi-backup'
-   New-Item -ItemType Directory -Path $cartella
-   Set-Location $cartella
-   ```
+```bash
+cat ~/restic-password.txt
+```
 
-2. Scarica il pacchetto. Sostituisci `<IPv4>`:
+### 9.2 Porta il pacchetto sul PC [PC]
 
-   ```powershell
-   scp "gestore@<IPv4>:chiavi-backup.tar" .
-   ```
+```powershell
+$cartella = Join-Path $env:USERPROFILE 'amoris-chiavi-backup'
+New-Item -ItemType Directory -Path $cartella
+Set-Location $cartella
+scp -i "$env:USERPROFILE\.ssh\amoris_vps" "gestore@<IPv4>:chiavi-backup.tar" .
+```
 
-### F3 — Cancella i file in chiaro dal server [server]
+La cartella è **fuori** da qualunque repository.
+
+### 9.3 Cancella i file in chiaro dal server [server]
 
 ```bash
 shred -u ~/chiavi-backup.tar ~/restic-password.txt
 ```
 
-Non cancellare `/etc/amoris/backup-chiavi`: serve al servizio.
+Non cancellare `/etc/amoris/backup-chiavi`: serve al servizio. Su un disco con journaling o su un
+SSD `shred` non garantisce che i dati spariscano: la protezione vera è che il file resti poco e in
+una cartella leggibile solo da te.
 
-### F4 — Crea la copia del manutentore [PC]
+### 9.4 Copia del manutentore [PC]
 
 1. Esegui. 7-Zip chiede una parola d'ordine due volte: usa una frase lunga e nuova:
 
    ```powershell
    $sz = 'C:\Program Files\7-Zip\7z.exe'
    & $sz a -t7z -mhe=on -p copia-manutentore.7z chiavi-backup.tar
+   & $sz t -p copia-manutentore.7z
    ```
 
 2. Nel gestore di password, crea la voce «Backup Amoris — parola d'ordine della copia del
    manutentore».
-3. Controlla l'archivio. 7-Zip chiede la parola d'ordine:
-
-   ```powershell
-   & $sz t -p copia-manutentore.7z
-   ```
-
-4. Metti `copia-manutentore.7z` su un supporto che resta fuori dal server, per esempio un disco
+3. Metti `copia-manutentore.7z` su un supporto che resta fuori dal server, per esempio un disco
    cifrato del manutentore.
 
-### F5 — Crea la copia del Centro [PC]
+### 9.5 Copia del Centro [PC]
 
 1. Esegui. Usa una parola d'ordine **diversa** da quella del manutentore:
 
@@ -333,9 +288,9 @@ Non cancellare `/etc/amoris/backup-chiavi`: serve al servizio.
 
 2. Scrivi la parola d'ordine su carta e chiudila in una busta. Non salvarla sul PC.
 3. Copia `copia-centro.7z` sul supporto del Centro (chiavetta USB).
-4. Annota l'impronta SHA256 mostrata: va nel verbale.
+4. Annota l'impronta SHA256: va nel verbale.
 
-### F6 — Cancella i file in chiaro dal PC [PC]
+### 9.6 Cancella i file in chiaro dal PC [PC]
 
 ```powershell
 Remove-Item chiavi-backup.tar
@@ -343,21 +298,19 @@ Set-Location $env:USERPROFILE
 cipher /w:"$cartella"
 ```
 
-`cipher /w` sovrascrive lo spazio libero della cartella: ci vuole qualche minuto. Lascia sul PC
-solo le due copie cifrate, se non le hai già spostate.
-
 **Esito atteso:** sul server non resta alcuna copia in chiaro oltre ai file di
-`/etc/amoris/backup-chiavi` e al file d'ambiente. Sul PC non resta alcun file in chiaro.
+`/etc/amoris/backup-chiavi` e al file d'ambiente. Sul PC restano solo le due copie cifrate, finché non
+le sposti.
 
-## 10. Procedura G — Consegna la copia al Centro e prova il ripristino
+## 10. [tu] Consegna al Centro e prova del ripristino
 
-### G1 — Consegna
+### 10.1 Consegna
 
 1. Consegna a mano il supporto con `copia-centro.7z` alla persona che custodisce la copia
    istituzionale del Centro.
 2. Consegna la busta con la parola d'ordine **separatamente**, in un altro momento o a un'altra
    persona del Centro.
-3. Compila il verbale di consegna. Non scrivere password, parole d'ordine o chiavi.
+3. Compila il verbale. Non scrivere password, parole d'ordine o chiavi.
 
 ```text
 Verbale di consegna — copia istituzionale delle chiavi dei backup
@@ -372,17 +325,17 @@ Prova di ripristino con la copia del Centro: <data e esito>
 Firme dei due ruoli: <firme>
 ```
 
-### G2 — Prova con la copia del Centro
+### 10.2 Prova con la copia del Centro
 
-La prova si fa **prima** di mettere dati reali sul server, con la copia del Centro, non con quella
-del manutentore. Si può fare in un secondo momento, ma prima della T9.
+La prova si fa **prima** di mettere dati reali sul server, con la copia del Centro. Si può fare in
+un secondo momento, ma prima della T9. La fai tu: l'agente non deve vedere il contenuto della copia.
 
-1. **[PC]** Chiedi al custode il supporto e la busta. Decifra e invia. Sostituisci `<IPv4>`:
+1. **[PC]** Chiedi al custode il supporto e la busta. Decifra e invia:
 
    ```powershell
    $sz = 'C:\Program Files\7-Zip\7z.exe'
    & $sz x -p copia-centro.7z -o"$env:USERPROFILE\prova-centro"
-   scp "$env:USERPROFILE\prova-centro\chiavi-backup.tar" "gestore@<IPv4>:"
+   scp -i "$env:USERPROFILE\.ssh\amoris_vps" "$env:USERPROFILE\prova-centro\chiavi-backup.tar" "gestore@<IPv4>:"
    ```
 
 2. **[server]** Estrai in una cartella temporanea e dai i permessi:
@@ -392,18 +345,14 @@ del manutentore. Si può fare in un secondo momento, ma prima della T9.
    sudo chown 10003:10003 ~/prova-centro/ssh_key ~/prova-centro/known_hosts
    ```
 
-3. **[server]** Esegui `check` con **quei** file e quella password, dal rilascio in uso. I valori
-   stanno in un terzo file d'ambiente con permessi 600, che prevale sugli altri: sulla riga di
-   `sudo` finirebbero nel suo log.
+3. **[server]** Esegui `check` con **quei** file e quella password. I valori stanno in un terzo
+   file d'ambiente con permessi 600, che prevale sugli altri:
 
    ```bash
    R=$(sudo readlink -f /opt/amoris/rilasci/production/corrente)
    (umask 077 && printf 'RESTIC_PASSWORD=%s\nBACKUP_SSH_KEY_PATH=%s\nBACKUP_KNOWN_HOSTS_PATH=%s\n' "$(cat ~/prova-centro/restic-password.txt)" "$HOME/prova-centro/ssh_key" "$HOME/prova-centro/known_hosts" > ~/prova-centro/prova.env)
    sudo docker compose -f "$R/infra/deploy/compose.yml" --env-file /opt/amoris/segreti/production.env --env-file "$R/rilascio.env" --env-file "$HOME/prova-centro/prova.env" --profile backup run --rm --no-deps backup check
    ```
-
-   Il metodo è sicuro perché la password è esadecimale (`openssl rand -hex 32`, §8): con `$`, `#`
-   o virgolette il parser di Compose la altererebbe.
 
 4. **[server]** Cancella tutto:
 
@@ -412,77 +361,62 @@ del manutentore. Si può fare in un secondo momento, ma prima della T9.
    sudo rm -rf ~/prova-centro
    ```
 
-5. **[PC]** Cancella i file in chiaro: `Remove-Item -Recurse "$env:USERPROFILE\prova-centro"`.
+5. **[PC]** `Remove-Item -Recurse "$env:USERPROFILE\prova-centro"`.
 
 **Esito atteso:** `check` risponde con `"outcome":"ok"`. Quando esiste un primo backup vero, la
-prova si ripete con `restore` su uno stack vuoto, come in `docs/deploy/backup-verification.md` §8,
-ancora con la copia del Centro.
+prova si ripete con `restore` su uno stack vuoto, ancora con la copia del Centro (T9).
 
 ## 11. Che cosa fare se qualcosa non va
 
 | Problema | Azione |
 |---|---|
-| La Console non permette di creare il sotto-account o il piano delle istantanee | Fermati. Segnala il messaggio o la schermata, senza dati dell'account |
-| L'impronta di `known_hosts` non coincide con quella di Hetzner | Fermati. Non installare la chiave. Segnala le due impronte |
-| `ssh-keyscan` non risponde | Controlla `<host-sub>` e che External reachability sia attivo sul sotto-account. Segnala l'uscita |
-| `install-ssh-key` rifiuta la password | Controlla la password del **sotto-account** nel gestore e che SSH support sia attivo sul sotto-account. Segnala il messaggio |
-| `ssh` chiede ancora la password al passo 4 della §6 | La chiave non è installata. Ripeti il passo 2. Segnala il messaggio |
-| §7: compaiono cartelle fuori dal sotto-account, o le istantanee | Fermati. Non scrivere backup. Segnala i nomi delle cartelle, non il loro contenuto |
-| `init` dice `manca BACKUP_…` | Una riga della §8 è vuota o doppia. Ripeti il passo 4 della §8 |
-| `init` risponde con codice 78 | Manca una variabile, o un file non è leggibile dall'utente 10003. Controlla i permessi della §6 |
-| `init` risponde con codice 12 | La password non è quella del repository. Fermati. Segnala |
-| `init` risponde con altri codici | Segnala la riga JSON intera (non contiene segreti) |
-| La parola d'ordine di una copia non apre l'archivio | Fermati. Rifai la copia dal §9, se i file in chiaro esistono ancora; altrimenti riparti dalla §8 con una password nuova **prima di scrivere backup** |
-| Hai perso una delle due copie | Crea subito una copia nuova dalla copia rimasta e consegnala; segnala la perdita |
+| `401` o `403` dall'API | token errato, di sola lettura o di un altro progetto: creane uno nuovo **Read & Write** nel progetto della Storage Box |
+| `404` o campi diversi dall'API | l'agente si ferma, controlla la documentazione Hetzner e ti propone la correzione; nessun passo sul server è ancora avvenuto |
+| L'API rifiuta la password del sotto-account | l'agente genera una password con regole diverse e ripete |
+| `sottoaccount imposta` rifiutato con 64 | il nome utente non ha la forma `u<numero>-sub<numero>`: l'agente lo segnala e propone una versione dello script che accetti la forma nuova |
+| L'impronta di `known_hosts` non coincide con quella di Hetzner | fermati. Come `gestore`: `sudo rm /etc/amoris/backup-chiavi/known_hosts`. Segnala le due impronte |
+| `host-chiave fissa` con `"passo":"keyscan"` | l'host non risponde sulla porta 23: controlla che SSH ed esterno siano attivi sul sotto-account (§4.4) |
+| `chiave installa` con `"passo":"install-ssh-key"` | password rifiutata o SSH non attivo sul sotto-account: l'agente reimposta la password con l'API e ripete |
+| `chiave installa` con `"passo":"accesso-con-chiave"` | la chiave non è installata: ripeti `chiave installa` |
+| §7: `"fuori_cartella"` o `"visibile"` | fermati. Non scrivere backup. Controlla la cartella di base del sotto-account (§4.4) |
+| `init` con codice 78 | manca una variabile, o un file non è leggibile dall'utente 10003: ripeti §5 e §6 |
+| `init` con codice 12 | la password non è quella del repository: fermati e segnala |
+| La parola d'ordine di una copia non apre l'archivio | rifai la copia dal §9, se i file in chiaro esistono ancora; altrimenti, **prima di scrivere backup**, l'agente prepara una password nuova |
+| Hai perso una delle due copie | crea subito una copia nuova dalla copia rimasta e consegnala; segnala la perdita |
 
 ## 12. Rotazione
 
 Ripeti la procedura ogni volta che una persona con accesso alle copie lascia l'incarico, una copia
 si perde o si sospetta compromessa, o si cambia server.
 
-**Rotazione della chiave SSH.**
+**Rotazione della chiave SSH.** L'agente prepara una versione dello script con un comando di
+rotazione: chiave nuova installata e provata, file sostituiti, `check`, chiave vecchia tolta. Poi rifai
+copie, verbale e prova (§9 e §10). Le copie vecchie consegnate al Centro si restituiscono e si
+cancellano.
 
-1. **[server]** Crea una chiave nuova con un altro nome (`ssh_key_nuova`) e installala sul
-   sotto-account come nella §6.
-2. Sostituisci i file in `/etc/amoris/backup-chiavi`, con gli stessi permessi (proprietario 10003,
-   chiave `0400`).
-3. Esegui `check` con il comando del passo 5 della §8, mettendo `check` al posto di `init`. Se
-   risponde `ok`, continua.
-4. Togli la chiave vecchia da `.ssh/authorized_keys` del sotto-account. Controlla che `check`
-   risponda ancora `ok`.
-5. Rifai le copie (§9), il verbale e la prova (§10). Distruggi le copie vecchie: quelle consegnate
-   al Centro si restituiscono e si cancellano.
-
-**Server compromesso.** Dalla Console, con l'utente principale: cambia la password del
+**Server compromesso.** Dalla console, con l'utente principale: cambia la password del
 sotto-account o disattivalo; le istantanee restano. Poi rifai chiave e copie.
 
-**Rotazione della password del repository.** Non è coperta da questo handoff: cambiare la password
-di un repository restic ha una procedura propria (aggiungere la nuova, provarla, togliere la
-vecchia). Prima di farlo con dati reali, l'agente prepara un handoff dedicato da provare su un
-repository di prova.
+**Rotazione della password del repository.** Non è coperta da questo handoff: ha una procedura
+propria (aggiungere la nuova, provarla, togliere la vecchia). Prima di farlo con dati reali,
+l'agente prepara un handoff dedicato da provare su un repository di prova.
 
 ## 13. Come segnalare il completamento
 
-Scrivi all'agente un messaggio come questo, **e salvalo**. **Non** aggiungere password, parole
-d'ordine, chiavi, nomi utente o nomi dei server della Storage Box.
+L'agente compila il verbale con le uscite dei §4–§8. Tu scrivi soltanto, **senza** password, parole
+d'ordine, chiavi, nomi utente o nomi dei server della Storage Box:
 
 ```text
-HO-059 fatto.
-Data: <data>
-§4 sotto-account creato (SSH sì, esterno sì, sola lettura no): sì
-§4 istantanee: ogni giorno alle <ora> (<UTC o locale>), massimo 10
-§5 impronta dell'host uguale a quella di Hetzner: sì
-§6 chiave installata e provata senza password: sì
-§7 ls /: solo la cartella del sotto-account <sì/no>; ls ..: <idem>; /.zfs/snapshot: errore, uscita <n>
-§8 controllo delle chiavi: sei righe «1 1» <sì/no>; permessi: <uscita>
-§8 init: <created o present>
+HO-059, parte mia.
+Token Read & Write creato e revocato dopo il §6 il <data>.
+§5 impronta confrontata con quella di Hetzner: sì
+§9.1 password nel gestore: sì; wc -c 65: sì
 Copia del manutentore: creata, controllata, custodita fuori dal server
 Copia del Centro: consegnata il <data>, verbale firmato; parola d'ordine a parte (oppure: da consegnare)
 Prova con la copia del Centro (check): <ok o errore>, il <data> (oppure: da fare)
 File in chiaro cancellati da server e PC: sì
-Differenze fra i nomi di questo documento e la Console: <elenco o «nessuna»>
 ```
 
 ## 14. Esito
 
-Da compilare dopo la segnalazione.
+Da compilare dopo l'esecuzione.

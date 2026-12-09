@@ -4,9 +4,9 @@
 #   docker build -t amoris-agente-prova:<tag> - < infra/deploy/tests/agente-prova.Dockerfile
 FROM ubuntu:22.04@sha256:5ec03bb3441e8b0bf3b4f9cd4629a1ae763010dc3035bb8da3ae6cf026486401
 RUN apt-get update \
- && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-server openssh-client sudo \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-server openssh-client sudo openssl \
  && rm -rf /var/lib/apt/lists/* \
- && useradd -m -s /bin/bash agente \
+ && useradd -M -d /nonexistent -s /bin/sh agente \
  && usermod -p '*' agente \
  && mkdir -p /run/sshd /opt/amoris/agente /etc/ssh/authorized_keys /etc/systemd/system /srv/finto \
  && chmod 777 /srv/finto \

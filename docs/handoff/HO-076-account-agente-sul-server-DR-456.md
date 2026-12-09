@@ -18,23 +18,30 @@ come `gestore`.
 > password di restic né la parola d'ordine dell'archivio di HO-073. Non servono: è la condizione di
 > DR-456.
 
-## 1. Che cosa può fare l'agente con la versione 1
+## 1. Che cosa può fare l'agente con la versione 2
 
 | Comando (`ssh amoris-agente <comando>`) | Che cosa fa | Scrive sul server |
 |---|---|---|
 | `versione` | stampa la versione dello script | no |
-| `stato production` · `stato staging` | servizi, stato e salute dei contenitori | no |
+| `stato production` · `stato staging` | servizi, stato, salute e codice d'uscita dei contenitori | no |
 | `backup` | backup della produzione; stampa la riga d'esito JSON; uno solo alla volta (altrimenti codice 75) | sì, sulla Storage Box |
-| `check` | `check` del repository restic | no |
+| `check` · `init` | `check` del repository restic; `init` lo crea se manca | `init` sì, sulla Storage Box |
 | `esito backup` · `esito check` · `esito init` · `esito restore` | legge l'ultima riga d'esito salvata | no |
 | `timer installa` | scrive e attiva i timer del backup (ogni giorno alle 02:00) e del `check` (lunedì alle 03:00) | sì, unità di systemd |
-| `timer stato` · `journal` | prossime esecuzioni, ultimo esito, ultime 40 righe del journal del backup | no |
-| `istantanee confine` | prova che il sotto-account del server **non** vede le istantanee | no |
+| `timer stato` · `journal` | prossime esecuzioni, ultimo esito, ultime 40 righe del journal delle unità `amoris-*` | no |
+| `istantanee confine` | prova che il sotto-account del server resta nella sua cartella e **non** vede le istantanee | no |
+| `sottoaccount imposta <utente>` | scrive utente, host e percorsi del backup nel file dei segreti, senza stamparli (HO-059 §5) | sì, file dei segreti |
+| `host-chiave fissa` | fissa la chiave dell'host della Storage Box in `known_hosts` e stampa l'impronta (HO-059 §5) | sì |
+| `chiavi prepara` | crea la chiave SSH del sotto-account e stampa l'impronta (HO-059 §6) | sì |
+| `chiave installa` | installa la chiave sul sotto-account; la password arriva sull'ingresso standard e va solo a `ssh` (HO-059 §6) | sì, sulla Storage Box |
+| `password-repository crea` | genera la password di restic nel file dei segreti, **senza mai stamparla** (HO-059 §8) | sì, file dei segreti |
+| `firewall installa <ambiente>` · `firewall verifica <ambiente>` | regole di `backup-out` e loro rinnovo (HO-061 §6) | `installa` sì |
+| `pulizia installa` · `pulizia esegui <ambiente>` | timer e pulizia di sessioni e tentativi; stampa solo i conteggi (HO-061 §7) | sì |
 
 Qualunque altro comando esce con il codice 64 e «comando non consentito». Ogni comando di `docker` si
 ferma dopo 3 ore. I registri oltre 30 giorni si cancellano da soli. Le uscite di `docker`
 restano in `/opt/amoris/agente/registri/` (cartella 700, file 600). Lo script è
-`infra/deploy/agente/amoris-agente.sh`; le prove (43, comprese quelle della revisione di sicurezza) sono in `infra/deploy/tests/agente-1f.test.ts`.
+`infra/deploy/agente/amoris-agente.sh`; l'helper della password è `infra/deploy/agente/amoris-askpass.sh`; le prove (74, comprese quelle delle due revisioni di sicurezza) sono in `infra/deploy/tests/agente-1f.test.ts`.
 
 ## 2. Prerequisiti
 
@@ -94,7 +101,7 @@ restano in `/opt/amoris/agente/registri/` (cartella 700, file 600). Lo script è
 **[PC]**, nella cartella del repository:
 
 ```powershell
-scp -i "$env:USERPROFILE\.ssh\amoris_vps" infra/deploy/agente/amoris-agente.sh infra/deploy/agente/sudoers.esempio "$env:USERPROFILE\.ssh\amoris_agente.pub" gestore@<IPv4>:/tmp/
+scp -i "$env:USERPROFILE\.ssh\amoris_vps" infra/deploy/agente/amoris-agente.sh infra/deploy/agente/amoris-askpass.sh infra/deploy/agente/sudoers.esempio "$env:USERPROFILE\.ssh\amoris_agente.pub" gestore@<IPv4>:/tmp/
 ```
 
 ## 5. Crea l'account e installa lo script
@@ -105,7 +112,7 @@ scp -i "$env:USERPROFILE\.ssh\amoris_vps" infra/deploy/agente/amoris-agente.sh i
 1. **[server]** Controlla che i file non abbiano fine riga di Windows. Ogni conteggio deve essere 0:
 
    ```bash
-   grep -c $'\r' /tmp/amoris-agente.sh /tmp/sudoers.esempio /tmp/amoris_agente.pub
+   grep -c $'\r' /tmp/amoris-agente.sh /tmp/amoris-askpass.sh /tmp/sudoers.esempio /tmp/amoris_agente.pub
    ```
 
 2. **[server]** Crea l'account senza cartella personale e senza password utilizzabile:
@@ -123,6 +130,7 @@ scp -i "$env:USERPROFILE\.ssh\amoris_vps" infra/deploy/agente/amoris-agente.sh i
    ```bash
    sudo install -d -o root -g root -m 0755 /opt/amoris/agente
    sudo install -o root -g root -m 0755 /tmp/amoris-agente.sh /opt/amoris/agente/amoris-agente
+   sudo install -o root -g root -m 0755 /tmp/amoris-askpass.sh /opt/amoris/agente/amoris-askpass
    ```
 
 4. **[server]** Installa la regola di `sudo`, dopo averne controllato la sintassi:
@@ -168,7 +176,7 @@ scp -i "$env:USERPROFILE\.ssh\amoris_vps" infra/deploy/agente/amoris-agente.sh i
 
    ```bash
    sudo systemctl reload ssh
-   rm /tmp/amoris-agente.sh /tmp/sudoers.esempio /tmp/amoris_agente.pub
+   rm /tmp/amoris-agente.sh /tmp/amoris-askpass.sh /tmp/sudoers.esempio /tmp/amoris_agente.pub
    ```
 
 ## 6. Prova l'accesso
@@ -184,7 +192,7 @@ ssh -i "$env:USERPROFILE\.ssh\amoris_vps" gestore@<IPv4> "echo ACCESSO-GESTORE-O
 
 **Esito atteso:**
 
-- prima riga: `{"comando":"versione","versione":1}`;
+- prima riga: `{"comando":"versione","versione":2}`;
 - `id` e la sessione senza comando: `amoris-agente: comando non consentito` e `codice: 64`;
 - l'ultima riga: `ACCESSO-GESTORE-OK`.
 
@@ -208,8 +216,8 @@ Quando lo script cambia (nuovi comandi, per esempio per HO-059 e HO-061), l'agen
 indica la versione. Tu approvi i nuovi poteri **installandola**:
 
 ```powershell
-scp -i "$env:USERPROFILE\.ssh\amoris_vps" infra/deploy/agente/amoris-agente.sh gestore@<IPv4>:/tmp/
-ssh -i "$env:USERPROFILE\.ssh\amoris_vps" -t gestore@<IPv4> "grep -c $'\r' /tmp/amoris-agente.sh; sudo install -o root -g root -m 0755 /tmp/amoris-agente.sh /opt/amoris/agente/amoris-agente && rm /tmp/amoris-agente.sh"
+scp -i "$env:USERPROFILE\.ssh\amoris_vps" infra/deploy/agente/amoris-agente.sh infra/deploy/agente/amoris-askpass.sh gestore@<IPv4>:/tmp/
+ssh -i "$env:USERPROFILE\.ssh\amoris_vps" -t gestore@<IPv4> "grep -c $'\r' /tmp/amoris-agente.sh /tmp/amoris-askpass.sh; sudo install -o root -g root -m 0755 /tmp/amoris-agente.sh /opt/amoris/agente/amoris-agente && sudo install -o root -g root -m 0755 /tmp/amoris-askpass.sh /opt/amoris/agente/amoris-askpass && rm /tmp/amoris-agente.sh /tmp/amoris-askpass.sh"
 ssh amoris-agente versione
 ```
 
@@ -234,7 +242,7 @@ Data: <data>
 §5.2 id agente senza docker né sudo: sì
 §5.4 sudo -l: (root) NOPASSWD: /opt/amoris/agente/amoris-agente
 §5.6 SINTASSI-OK e valori attesi: sì
-§6 versione 1: sì; id e sessione vuota con codice 64: sì; gestore entra: sì
+§6 versione 2: sì; id e sessione vuota con codice 64: sì; gestore entra: sì
 ```
 
 ## 11. Esito

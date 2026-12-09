@@ -1,8 +1,8 @@
 # HO-061 — Azioni sul server nate dalla security review (Fase 1F, W5)
 
-**Stato:** ⏳ **da eseguire nella `1F-W5`**, non ora. Richiede il server (HO-056), la Storage Box
-(HO-058) e le chiavi dei backup (HO-059). Il piano della `1F-W5` ordina questi passi insieme agli
-altri; questo documento raccoglie ciò che la `1F-W4` lascia da fare sul server.
+**Stato:** ⏳ **§5–§7 da eseguire** dopo HO-076 e HO-059. Dal 2026-12-06 li **esegue l'agente** con
+l'account `agente` (DR-456); il §4 è stato eseguito con HO-067 e HO-069. Questo documento raccoglie
+ciò che la `1F-W4` lascia da fare sul server.
 
 **Scopo:** applicare sul server le correzioni della security review che il codice da solo non
 basta ad attivare: sottoreti, credenziali a privilegi minimi, firewall del backup, pulizia
@@ -89,109 +89,76 @@ script di rilascio, che si ferma in fase `configurazione` se manca `INGRESS_SUBN
 non è assoluto. **Se fallisce:** il messaggio nomina la chiave mancante (per esempio «manca APP_SUBNET»):
 compila quella riga e ripeti. Per un rilascio fallito leggi il registro sul server (`infra/deploy/README.md` §10).
 
-## 5. Procedura B — Avvio con ruoli e utenti a privilegi minimi
+## 5. Procedura B — Avvio con ruoli e utenti a privilegi minimi [agente]
 
-1. Avvia ogni ambiente con un rilascio con `--migrazioni` (`infra/deploy/README.md` §10), dopo l'ingresso
-   comune. Il primo rilascio crea la cartella `corrente`.
-2. Controlla che `db-init` e `objects-init` siano usciti con codice 0:
+Dal 2026-12-06 i §5–§7 li **esegue l'agente** con l'account `agente` (DR-456, HO-076, script
+versione 2). Tu approvi in chat i passi che scrivono sul server.
 
-   ```bash
-   <compose> ps -a --format '{{.Service}} {{.State}} {{.ExitCode}}'
-   ```
+I due ambienti sono già avviati con `--migrazioni` (HO-070, HO-072) e lo staging è partito dopo la
+produzione senza «pool overlaps» (HO-072 §4). Resta il controllo delle uscite, che non scrive nulla:
 
-3. Avvia lo staging **dopo** la produzione: con due `APP_SUBNET` diverse il secondo `up` non
-   deve dare «pool overlaps».
+```powershell
+ssh amoris-agente stato production
+ssh amoris-agente stato staging
+```
 
-**Esito atteso:** `db-init exited 0`, `objects-init exited 0`, gli altri servizi `running`.
-**Se fallisce:** incolla solo la riga di errore di `docker compose up`, non l'ambiente.
+**Esito atteso:** in entrambi `db-init exited` e `objects-init exited` con codice `0`, gli altri
+servizi `running healthy`. **Se fallisce:** l'agente legge il registro sul server e riporta solo la
+riga d'errore.
 
-## 6. Procedura C — Firewall della rete `backup-out` (R13, N6)
+## 6. Procedura C — Firewall della rete `backup-out` (R13, N6) [agente]
 
-1. Copia lo script in una cartella di root, una sola volta, e usa sempre la copia: la cartella dei rilasci è
-   scrivibile da `deploy` e non va eseguita da root.
+Prerequisito: HO-059 §8 eseguito, perché lo script risolve `BACKUP_SFTP_HOST`. Lo staging non ha
+ancora `BACKUP_SFTP_HOST`: riceve le sue regole con la prova di ripristino della T9.
 
-   ```bash
-   R=$(sudo readlink -f /opt/amoris/rilasci/production/corrente)
-   sudo install -o root -g root -m 0755 "$R/infra/deploy/firewall/backup-out.sh" /opt/amoris/rilascio/backup-out.sh
-   ```
+Per confermare scrivi in chat: «Confermo il firewall di backup-out della produzione».
 
-   Rifai la copia dopo ogni rilascio che cambia lo script.
+```powershell
+ssh amoris-agente firewall installa production
+ssh amoris-agente firewall verifica production
+```
 
-2. Applica le regole da root, **una volta per ambiente** (`infra/deploy/README.md` §8, «Firewall dell'host»):
+`firewall installa` fa quattro cose:
 
-   ```bash
-   sudo sh /opt/amoris/rilascio/backup-out.sh --env production --env-file /opt/amoris/segreti/production.env
-   sudo sh /opt/amoris/rilascio/backup-out.sh --env production --env-file /opt/amoris/segreti/production.env --check; echo "uscita=$?"
-   sudo sh /opt/amoris/rilascio/backup-out.sh --env staging --env-file /opt/amoris/segreti/staging.env
-   sudo sh /opt/amoris/rilascio/backup-out.sh --env staging --env-file /opt/amoris/segreti/staging.env --check; echo "uscita=$?"
-   ```
+1. copia `infra/deploy/firewall/backup-out.sh` dal rilascio in uso in
+   `/opt/amoris/rilascio/backup-out.sh` (`root:root`, `0755`);
+2. applica e verifica le regole della catena `AMORIS-BKP-OUT-PRODUCTION`;
+3. scrive `amoris-backup-out-production.service` e il suo `.timer`, che rinnova le regole 2 minuti
+   dopo l'avvio e poi ogni giorno, perché l'indirizzo della Storage Box può cambiare;
+4. attiva il timer.
 
-   Ogni applicazione tocca solo la catena del suo ambiente.
+Rifà la copia a ogni nuova esecuzione: dopo un rilascio che cambia lo script, basta ripeterla.
 
-3. Rendi le regole persistenti dopo ogni riavvio e rinnovale ogni giorno, perché l'indirizzo della
-   Storage Box può cambiare. Per **ciascun** ambiente crea `/etc/systemd/system/amoris-backup-out-<ambiente>.service`
-   (sotto, per la produzione; per lo staging cambia nome, descrizione e file d'ambiente):
+**Esito atteso:** due righe con `"esito":"ok"`. La prova dopo un riavvio del server si fa nella T9,
+con il riavvio su conferma.
 
-   ```ini
-   [Unit]
-   Description=Regole DOCKER-USER della rete backup-out (Amoris)
-   After=docker.service
-   Requires=docker.service
-
-   [Service]
-   Type=oneshot
-   ExecStart=/bin/sh /opt/amoris/rilascio/backup-out.sh --env <ambiente> --env-file /opt/amoris/segreti/<ambiente>.env
-   ```
-
-   e `/etc/systemd/system/amoris-backup-out-<ambiente>.timer`:
-
-   ```ini
-   [Unit]
-   Description=Rinnovo giornaliero delle regole di backup-out
-
-   [Timer]
-   OnBootSec=2min
-   OnUnitActiveSec=1d
-
-   [Install]
-   WantedBy=timers.target
-   ```
-
-4. Attiva: `sudo systemctl daemon-reload && sudo systemctl enable --now amoris-backup-out-production.timer amoris-backup-out-staging.timer`.
-5. Riavvia il server una volta e ripeti i due `--check` del punto 2.
-
-**Esito atteso:** `uscita=0` per entrambi gli ambienti prima e dopo il riavvio; il backup successivo riesce. **Se
-fallisce:** con uscita 2 la Storage Box non si risolve e la rete resta chiusa (fallisce chiuso):
-controlla `BACKUP_SFTP_HOST` e il DNS dell'host; con uscita 64 manca o è sbagliato `AMORIS_ENV`, `BACKUP_OUT_SUBNET` o `BACKUP_OUT_BRIDGE`, il prefisso della sottorete è fuori da `/16`–`/32`, oppure (in applicazione, non con `--check`) la sottorete o il bridge sono già usati dalla catena dell'altro ambiente.
+**Se fallisce:** con codice 2 la Storage Box non si risolve e la rete resta chiusa (fallisce
+chiuso): controlla HO-059 §5 e il DNS dell'host. Con codice 64 manca o è sbagliato `AMORIS_ENV`,
+`BACKUP_OUT_SUBNET` o `BACKUP_OUT_BRIDGE`, oppure il prefisso è fuori da `/16`–`/32`, oppure sottorete
+o bridge sono già usati dall'altro ambiente.
 
 > **AVVERTENZA:** Il DNS verso i resolver dell'host resta un canale lento d'uscita (N6). Se il
-> piano della `1F-W5` sceglie indirizzi fissi per la Storage Box, il DNS si può togliere.
+> piano sceglie indirizzi fissi per la Storage Box, il DNS si può togliere.
 
-## 7. Procedura D — Pulizia giornaliera di sessioni e tentativi (R25, N4)
+## 7. Procedura D — Pulizia giornaliera di sessioni e tentativi (R25, N4) [agente]
 
-1. Crea `/etc/systemd/system/amoris-auth-purge.service`:
+Per confermare scrivi in chat: «Confermo i timer della pulizia».
 
-   ```ini
-   [Unit]
-   Description=Pulizia di sessioni e tentativi oltre 30 giorni (Amoris)
-   After=docker.service
-   Requires=docker.service
+```powershell
+ssh amoris-agente pulizia installa
+ssh amoris-agente pulizia esegui production
+ssh amoris-agente pulizia esegui staging
+ssh amoris-agente timer stato
+```
 
-   [Service]
-   Type=oneshot
-   ExecStart=/usr/bin/docker compose -f /opt/amoris/rilasci/production/corrente/infra/deploy/compose.yml --env-file /opt/amoris/segreti/production.env --env-file /opt/amoris/rilasci/production/corrente/rilascio.env run --rm --no-deps api node bin/auth-purge.js
-   ```
+`pulizia installa` scrive e attiva `amoris-auth-purge-production` (ogni giorno alle 03:30) e
+`amoris-auth-purge-staging` (alle 03:40). Le unità eseguono lo script dell'agente da root, che lancia
+`bin/auth-purge.js` con un contenitore usa e getta dal rilascio in uso. `pulizia esegui` fa la stessa
+cosa subito e stampa solo la riga dei conteggi.
 
-   L'unità gira da root, quindi senza `sudo` e con percorsi assoluti, senza `WorkingDirectory`. Passa dal collegamento `corrente`: un contenitore usa e getta non ricrea i servizi, e a ogni rilascio usa l'immagine in uso.
-
-   e `/etc/systemd/system/amoris-auth-purge.timer` con `OnCalendar=*-*-* 03:30:00` e
-   `Persistent=true` nella sezione `[Timer]`, `WantedBy=timers.target` in `[Install]`.
-2. Attiva: `sudo systemctl daemon-reload && sudo systemctl enable --now amoris-auth-purge.timer`.
-3. Prova subito: `sudo systemctl start amoris-auth-purge.service && journalctl -u amoris-auth-purge -n 5`.
-4. Ripeti i punti 1–3 per lo staging, con la sua cartella `corrente`, il suo file dei segreti e nomi di unità diversi.
-
-**Esito atteso:** nel journal «Pulizia eseguita: N sessioni e M righe di tentativi cancellate.».
-**Se fallisce:** incolla la riga del journal.
+**Esito atteso:** per ogni ambiente «Pulizia eseguita: N sessioni e M righe di tentativi
+cancellate.»; `timer stato` mostra le prossime esecuzioni. Quando lo staging è spento (DR-439) la sua
+pulizia fallisce senza conseguenze: la ripete il giorno dopo, con `Persistent=true`.
 
 ## 8. Procedura E — Account e secondo fattore
 
@@ -220,6 +187,5 @@ decisione registrata.
 
 ## 11. Come segnalare il completamento
 
-Nel prompt successivo scrivi `HO-061: fatto` con, per ciascuna procedura, l'esito atteso
-(`OK`, `uscita=0`, la riga del journal) o il messaggio d'errore. Non incollare valori dei file
-d'ambiente.
+L'agente compila l'esito con le uscite dei §5–§7. Tu confermi in chat i due passi che scrivono
+(§6 e §7). Non incollare valori dei file d'ambiente.
