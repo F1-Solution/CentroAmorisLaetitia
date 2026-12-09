@@ -188,14 +188,14 @@ con un valore nuovo del gestore di password.
 Criterio W5-6 (DR-459): con la chiave del server non si esce dalla cartella del sotto-account, la
 cartella delle istantanee è nascosta e il server non può scriverci. Prerequisito: nella console
 Hetzner, Storage Box → *Snapshots*, l'opzione *Display snapshot directory* è disattivata; script
-versione 4 (HO-076 §8).
+versione 5 (HO-076 §8).
 
 ```powershell
 ssh amoris-agente istantanee confine
 ```
 
 Lo script elenca la propria cartella. Poi controlla che `ls /` e `ls ..` mostrino la **stessa**
-cartella. Controlla che `.zfs` non compaia in `ls -1a /` e che il server rifiuti `mkdir` di una
+cartella. Controlla che `.zfs` non compaia in `ls -1a /` (una radice non elencabile va bene) né in `ls -1a .` e che il server rifiuti `mkdir` di una
 cartella con un nome casuale in `/.zfs/snapshot`. Infine riporta se `/.zfs/snapshot` si legge per
 percorso: Hetzner lo permette anche con la cartella nascosta, ed è solo lettura.
 

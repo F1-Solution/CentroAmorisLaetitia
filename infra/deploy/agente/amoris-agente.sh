@@ -18,7 +18,7 @@ HOME=/root
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export LC_ALL HOME PATH
 
-VERSIONE=4
+VERSIONE=5
 SE=/opt/amoris/agente/amoris-agente
 ASKPASS=/opt/amoris/agente/amoris-askpass
 RADICE=/opt/amoris
@@ -410,13 +410,19 @@ case $VERBO in
       fi
     done
     rm -f "$REG.casa"
-    # Cartella nascosta dalla console: `.zfs` non compare nell'elenco completo della radice.
-    sf 'ls -1a /' || ko_rete 'ls -1a /'
-    if grep -Eq '(^|/)\.zfs/?$' "$REG.sf"; then
-      rm -f "$REG.sf"
-      printf '{"comando":"%s","esito":"errore","visibile":"/.zfs"}\n' "$CMD"
-      exit 1
-    fi
+    # Cartella nascosta dalla console: `.zfs` non compare nell'elenco completo della radice né della propria
+    # cartella; una radice che il server non lascia elencare va bene.
+    for d in / .; do
+      if sf "ls -1a $d"; then
+        if grep -Eq '(^|/)\.zfs/?$' "$REG.sf"; then
+          rm -f "$REG.sf"
+          printf '{"comando":"%s","esito":"errore","visibile":"/.zfs"}\n' "$CMD"
+          exit 1
+        fi
+      else
+        rifiuto_del_server || ko_rete "ls -1a $d"
+      fi
+    done
     # Scrittura: una cartella nuova con un nome casuale deve essere rifiutata dal server.
     nome=prova-amoris-$(od -An -N4 -tx1 /dev/urandom | tr -dc '0-9a-f')
     if sf "mkdir /.zfs/snapshot/$nome"; then

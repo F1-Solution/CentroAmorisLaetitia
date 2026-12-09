@@ -72,7 +72,7 @@ const calls = (): string[] =>
     .filter((l) => l !== '');
 const reset = (): void => {
   bash(
-    `rm -f ${FINTO}/chiamate.log ${FINTO}/rc ${FINTO}/zfs ${FINTO}/home ${FINTO}/rete ${FINTO}/radice ${FINTO}/ssh-rc ${FINTO}/fw-rc ${FINTO}/keyscan-male ${FINTO}/keyscan-due ${FINTO}/rete-radice ${FINTO}/zfs-publickey ${FINTO}/pulizia-male ${FINTO}/zfs-elenco ${FINTO}/zfs-scrivibile ${FINTO}/mkdir-msg; true`,
+    `rm -f ${FINTO}/chiamate.log ${FINTO}/rc ${FINTO}/zfs ${FINTO}/home ${FINTO}/rete ${FINTO}/radice ${FINTO}/ssh-rc ${FINTO}/fw-rc ${FINTO}/keyscan-male ${FINTO}/keyscan-due ${FINTO}/rete-radice ${FINTO}/zfs-publickey ${FINTO}/pulizia-male ${FINTO}/zfs-elenco ${FINTO}/zfs-scrivibile ${FINTO}/mkdir-msg ${FINTO}/radice-negata ${FINTO}/zfs-casa; true`,
   );
 };
 const jsonLines = (r: Result): Record<string, unknown>[] =>
@@ -129,8 +129,11 @@ case "$cmd" in
     echo "remote mkdir \"$arg\": Permission denied" >&2; exit 1 ;;
 esac
 case "$arg" in
-  .) [ -e ${FINTO}/home ] && { echo "Permission denied (publickey)." >&2; exit 255; }; echo repo; exit 0 ;;
+  .) [ -e ${FINTO}/home ] && { echo "Permission denied (publickey)." >&2; exit 255; }
+     [ "$opt" = -1a ] && [ -e ${FINTO}/zfs-casa ] && echo .zfs
+     echo repo; exit 0 ;;
   /) [ -e ${FINTO}/rete-radice ] && { echo "Connection closed" >&2; exit 255; }
+     [ -e ${FINTO}/radice-negata ] && { echo 'remote readdir("/"): Permission denied' >&2; exit 1; }
      [ -e ${FINTO}/radice ] && { echo altro; echo repo; exit 0; }
      [ "$opt" = -1a ] && { echo /.; echo /..; [ -e ${FINTO}/zfs-elenco ] && echo /.zfs; echo /repo; exit 0; }
      echo repo; exit 0 ;;
@@ -317,7 +320,7 @@ describe('comandi consentiti', () => {
   it('versione', () => {
     const r = agente('versione');
     expect(r.status, r.stderr).toBe(0);
-    expect(jsonLines(r)).toEqual([{ comando: 'versione', versione: 4 }]);
+    expect(jsonLines(r)).toEqual([{ comando: 'versione', versione: 5 }]);
   });
 
   it('stato usa la cartella reale del rilascio, non «corrente», e stampa servizi e salute', () => {
@@ -380,7 +383,7 @@ describe('comandi consentiti', () => {
     bash('touch /etc/systemd/system/amoris-backup-out-production.service');
     const r = agente('timer installa');
     expect(r.status, r.stderr).toBe(0);
-    expect(jsonLines(r)).toEqual([{ comando: 'timer installa', esito: 'ok', versione: 4 }]);
+    expect(jsonLines(r)).toEqual([{ comando: 'timer installa', esito: 'ok', versione: 5 }]);
     const units = bash(
       'cd /etc/systemd/system && cat amoris-backup.service amoris-backup.timer amoris-backup-check.service amoris-backup-check.timer',
     );
@@ -439,6 +442,7 @@ describe('istantanee confine', () => {
       'sftp-batch @ls -1 /',
       'sftp-batch @ls -1 ..',
       'sftp-batch @ls -1a /',
+      'sftp-batch @ls -1a .',
       expect.stringMatching(/^sftp-batch @mkdir \/\.zfs\/snapshot\/prova-amoris-[0-9a-f]{8}$/),
       'sftp-batch @ls -1 /.zfs/snapshot',
     ]);
@@ -481,6 +485,23 @@ describe('istantanee confine', () => {
       expect(r.status, r.stdout).toBe(0);
       expect(jsonLines(r)[0]).toMatchObject({ esito: 'ok', scrittura: 'rifiutata' });
     }
+  });
+
+  it('radice che il server non lascia elencare: ok, come sulla Storage Box vera', () => {
+    reset();
+    bash(`touch ${FINTO}/radice-negata`);
+    const r = agente('istantanee confine');
+    expect(r.status, r.stdout).toBe(0);
+    expect(jsonLines(r)[0]).toMatchObject({ esito: 'ok', nascosta: true, scrittura: 'rifiutata' });
+  });
+
+  it('fallisce se .zfs compare nell’elenco della propria cartella', () => {
+    reset();
+    bash(`touch ${FINTO}/zfs-casa`);
+    const r = agente('istantanee confine');
+    expect(r.status).toBe(1);
+    expect(jsonLines(r)[0]).toMatchObject({ esito: 'errore', visibile: '/.zfs' });
+    expect(calls().filter((l) => /mkdir/.test(l))).toEqual([]);
   });
 
   it('una risposta non riconosciuta dà rete con la fase e il messaggio ripulito', () => {
