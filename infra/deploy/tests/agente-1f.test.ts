@@ -72,7 +72,7 @@ const calls = (): string[] =>
     .filter((l) => l !== '');
 const reset = (): void => {
   bash(
-    `rm -f ${FINTO}/chiamate.log ${FINTO}/rc ${FINTO}/zfs ${FINTO}/home ${FINTO}/rete ${FINTO}/radice ${FINTO}/ssh-rc ${FINTO}/fw-rc ${FINTO}/keyscan-male ${FINTO}/keyscan-due ${FINTO}/rete-radice ${FINTO}/zfs-publickey ${FINTO}/pulizia-male; true`,
+    `rm -f ${FINTO}/chiamate.log ${FINTO}/rc ${FINTO}/zfs ${FINTO}/home ${FINTO}/rete ${FINTO}/radice ${FINTO}/ssh-rc ${FINTO}/fw-rc ${FINTO}/keyscan-male ${FINTO}/keyscan-due ${FINTO}/rete-radice ${FINTO}/zfs-publickey ${FINTO}/pulizia-male ${FINTO}/zfs-elenco ${FINTO}/zfs-scrivibile; true`,
   );
 };
 const jsonLines = (r: Result): Record<string, unknown>[] =>
@@ -112,16 +112,27 @@ echo '{"command":"backup","outcome":"ok"}'
 `;
 /**
  * \`sftp\` finto: \`ls .\` riesce salvo il file home; \`ls /.zfs…\` riesce solo con il file zfs, altrimenti
- * risponde come il server («not found»), o come una connessione caduta con il file rete.
+ * risponde come il server («not found»), o come una connessione caduta con il file rete. \`ls -1a /\` mostra
+ * \`.zfs\` con il file zfs-elenco; \`mkdir\` in \`/.zfs\` riesce solo con il file zfs-scrivibile.
  */
 const FAKE_SFTP = `#!/bin/sh
 echo "sftp $*" >> ${FINTO}/chiamate.log
-read -r cmd opt arg
-echo "sftp-batch $cmd $opt $arg" >> ${FINTO}/chiamate.log
+read -r cmd a b
+if [ -n "$b" ]; then opt=$a; arg=$b; else opt=; arg=$a; fi
+echo "sftp-batch $cmd \${opt:+$opt }$arg" >> ${FINTO}/chiamate.log
+case "$cmd" in
+  @mkdir)
+    [ -e ${FINTO}/rete ] && { echo "Connection closed" >&2; exit 255; }
+    [ -e ${FINTO}/zfs-publickey ] && { echo "Permission denied (publickey)." >&2; exit 255; }
+    [ -e ${FINTO}/zfs-scrivibile ] && exit 0
+    echo "remote mkdir \"$arg\": Permission denied" >&2; exit 1 ;;
+esac
 case "$arg" in
   .) [ -e ${FINTO}/home ] && { echo "Permission denied (publickey)." >&2; exit 255; }; echo repo; exit 0 ;;
   /) [ -e ${FINTO}/rete-radice ] && { echo "Connection closed" >&2; exit 255; }
-     [ -e ${FINTO}/radice ] && { echo altro; echo repo; exit 0; }; echo repo; exit 0 ;;
+     [ -e ${FINTO}/radice ] && { echo altro; echo repo; exit 0; }
+     [ "$opt" = -1a ] && { echo /.; echo /..; [ -e ${FINTO}/zfs-elenco ] && echo /.zfs; echo /repo; exit 0; }
+     echo repo; exit 0 ;;
   ..) echo repo; exit 0 ;;
   /.zfs*)
     [ -e ${FINTO}/zfs ] && exit 0
@@ -305,7 +316,7 @@ describe('comandi consentiti', () => {
   it('versione', () => {
     const r = agente('versione');
     expect(r.status, r.stderr).toBe(0);
-    expect(jsonLines(r)).toEqual([{ comando: 'versione', versione: 2 }]);
+    expect(jsonLines(r)).toEqual([{ comando: 'versione', versione: 3 }]);
   });
 
   it('stato usa la cartella reale del rilascio, non «corrente», e stampa servizi e salute', () => {
@@ -368,7 +379,7 @@ describe('comandi consentiti', () => {
     bash('touch /etc/systemd/system/amoris-backup-out-production.service');
     const r = agente('timer installa');
     expect(r.status, r.stderr).toBe(0);
-    expect(jsonLines(r)).toEqual([{ comando: 'timer installa', esito: 'ok', versione: 2 }]);
+    expect(jsonLines(r)).toEqual([{ comando: 'timer installa', esito: 'ok', versione: 3 }]);
     const units = bash(
       'cd /etc/systemd/system && cat amoris-backup.service amoris-backup.timer amoris-backup-check.service amoris-backup-check.timer',
     );
@@ -404,11 +415,19 @@ describe('comandi consentiti', () => {
 });
 
 describe('istantanee confine', () => {
-  it('riesce se la propria cartella si legge e le istantanee no', () => {
+  it('riesce se la propria cartella si legge, .zfs è nascosta e la scrittura è rifiutata', () => {
     reset();
     const r = agente('istantanee confine');
     expect(r.status, r.stderr).toBe(0);
-    expect(jsonLines(r)).toEqual([{ comando: 'istantanee confine', esito: 'ok', visibili: false }]);
+    expect(jsonLines(r)).toEqual([
+      {
+        comando: 'istantanee confine',
+        esito: 'ok',
+        nascosta: true,
+        scrittura: 'rifiutata',
+        per_percorso: false,
+      },
+    ]);
     const c = calls();
     expect(c[0]).toContain('-P 23 -i /etc/amoris/backup-chiavi/ssh_key');
     expect(c[0]).toContain('StrictHostKeyChecking=yes');
@@ -418,8 +437,9 @@ describe('istantanee confine', () => {
       'sftp-batch @ls -1 .',
       'sftp-batch @ls -1 /',
       'sftp-batch @ls -1 ..',
+      'sftp-batch @ls -1a /',
+      expect.stringMatching(/^sftp-batch @mkdir \/\.zfs\/snapshot\/prova-amoris-[0-9a-f]{8}$/),
       'sftp-batch @ls -1 /.zfs/snapshot',
-      'sftp-batch @ls -1 /.zfs',
     ]);
   });
 
@@ -431,13 +451,31 @@ describe('istantanee confine', () => {
     expect(jsonLines(r)[0]).toMatchObject({ esito: 'errore', fuori_cartella: '/' });
   });
 
-  it('fallisce senza tentare cancellazioni se le istantanee sono visibili', () => {
+  it('istantanee raggiungibili per percorso ma nascoste e non scrivibili: ok con per_percorso (DR-459)', () => {
     reset();
     bash(`touch ${FINTO}/zfs`);
     const r = agente('istantanee confine');
+    expect(r.status, r.stdout).toBe(0);
+    expect(jsonLines(r)[0]).toMatchObject({ esito: 'ok', per_percorso: true });
+    expect(calls().filter((l) => /rm|rmdir|rename/.test(l))).toEqual([]);
+  });
+
+  it('fallisce se .zfs compare nell’elenco della radice, senza tentare scritture', () => {
+    reset();
+    bash(`touch ${FINTO}/zfs-elenco`);
+    const r = agente('istantanee confine');
     expect(r.status).toBe(1);
-    expect(jsonLines(r)[0]).toMatchObject({ esito: 'errore', visibile: '/.zfs/snapshot' });
-    expect(calls().filter((l) => /rm|rmdir/.test(l))).toEqual([]);
+    expect(jsonLines(r)[0]).toMatchObject({ esito: 'errore', visibile: '/.zfs' });
+    expect(calls().filter((l) => /mkdir|rm|rename/.test(l))).toEqual([]);
+  });
+
+  it('fallisce se il server accetta la scrittura nelle istantanee, senza tentare di rimediare', () => {
+    reset();
+    bash(`touch ${FINTO}/zfs-scrivibile`);
+    const r = agente('istantanee confine');
+    expect(r.status).toBe(1);
+    expect(jsonLines(r)[0]).toMatchObject({ esito: 'errore', scrivibile: '/.zfs/snapshot' });
+    expect(calls().filter((l) => /rmdir|rm |rename/.test(l))).toEqual([]);
   });
 
   it('fallisce se la propria cartella non si legge: la prova non direbbe nulla', () => {

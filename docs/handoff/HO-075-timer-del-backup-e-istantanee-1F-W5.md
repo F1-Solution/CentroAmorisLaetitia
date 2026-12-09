@@ -25,7 +25,7 @@ console Hetzner e in chat.
 
 ## 1. Prerequisiti
 
-- [ ] HO-076 eseguito: `ssh amoris-agente versione` risponde con la versione 2.
+- [ ] HO-076 eseguito: `ssh amoris-agente versione` risponde con la versione 3.
 - [ ] HO-059 eseguito: sotto-account del server, chiave, `known_hosts`, `init` riuscito, piano
       delle istantanee attivo.
 - [ ] HO-061 §6 eseguito: firewall della rete `backup-out` della produzione attivo, con la sua unità
@@ -110,7 +110,7 @@ backup la richiede.
 
 **Esito atteso:**
 
-- `{"comando":"timer installa","esito":"ok","versione":2}`;
+- `{"comando":"timer installa","esito":"ok","versione":3}`;
 - `timer stato` elenca `amoris-backup.timer` con la prossima esecuzione alle 02:00 e
   `amoris-backup-check.timer` con il prossimo lunedì alle 03:00.
 

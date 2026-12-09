@@ -192,7 +192,7 @@ ssh -i "$env:USERPROFILE\.ssh\amoris_vps" gestore@<IPv4> "echo ACCESSO-GESTORE-O
 
 **Esito atteso:**
 
-- prima riga: `{"comando":"versione","versione":2}`;
+- prima riga: `{"comando":"versione","versione":3}` (2 prima di DR-459);
 - `id` e la sessione senza comando: `amoris-agente: comando non consentito` e `codice: 64`;
 - l'ultima riga: `ACCESSO-GESTORE-OK`.
 

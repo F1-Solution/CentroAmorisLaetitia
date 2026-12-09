@@ -540,6 +540,7 @@ Lo script `agente/amoris-agente.sh` sta in `/opt/amoris/agente/amoris-agente` (`
 Codici d'uscita: 0 riuscito; 64 comando rifiutato; 75 un altro comando del backup in corso (blocco comune a timer e sessioni); 78 configurazione mancante o non valida; altrimenti il codice del passo fallito. Ogni comando di `docker` si ferma dopo 3 ore; i registri oltre 30 giorni si cancellano.
 **Rischio accettato (DR-458):** come root lo script esegue il `compose.yml` e l'immagine del rilascio in uso, che `deploy` scrive e la CI costruisce da `main`; la garanzia è la revisione di ogni commit e rilascio da parte dell'utente.
 L'helper `agente/amoris-askpass.sh` sta in `/opt/amoris/agente/amoris-askpass` (`root:root`, `0755`): passa a `ssh` la password del sotto-account ricevuta nell'ambiente, perché `/run` è noexec. I valori segreti non passano mai negli argomenti dei processi.
+La versione 3 (DR-459) prova il confine delle istantanee così: `.zfs` assente dall'elenco della radice e `mkdir` in `/.zfs/snapshot` rifiutato.
 Dalla versione 2 lo script prepara anche chiavi e destinazione del backup (HO-059 §5–§8), il firewall di `backup-out` e la pulizia giornaliera (HO-061 §6–§7): la password di restic nasce sul server e non si stampa mai.
 I timer del backup (`amoris-backup.timer`, ogni giorno alle 02:00, e `amoris-backup-check.timer`, il lunedì alle 03:00) li scrive il comando `timer installa`: eseguono lo stesso script da root.
 Ogni nuova versione dello script la installa `gestore` (HO-076 §8): è il modo in cui l'utente approva nuovi comandi.

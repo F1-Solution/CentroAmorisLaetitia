@@ -18,7 +18,7 @@ HOME=/root
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export LC_ALL HOME PATH
 
-VERSIONE=2
+VERSIONE=3
 SE=/opt/amoris/agente/amoris-agente
 ASKPASS=/opt/amoris/agente/amoris-askpass
 RADICE=/opt/amoris
@@ -381,10 +381,10 @@ case $VERBO in
     # Il rifiuto deve venire dal server SFTP; una chiave rifiutata o una connessione caduta non valgono.
     rifiuto_del_server() {
       ! grep -qi 'publickey\|connection\|timed out\|host key' "$REG.sf" &&
-        grep -qi 'not found\|no such file\|can.t ls\|permission denied' "$REG.sf"
+        grep -qi 'not found\|no such file\|can.t ls\|permission denied\|failure\|read-only\|couldn.t create' "$REG.sf"
     }
-    # DR-438, criterio W5-6: con la chiave del server non si esce dalla cartella del sotto-account e non si
-    # vedono le istantanee; se le vedesse, lo script non prova a cancellarle.
+    # DR-438 e DR-459, criterio W5-6: con la chiave del server non si esce dalla cartella del sotto-account,
+    # `.zfs` non compare negli elenchi e il server rifiuta la scrittura nelle istantanee; non si cancella mai nulla.
     [ $# -eq 1 ] && [ "$1" = confine ] || rifiuta
     registro
     destinazione
@@ -404,20 +404,30 @@ case $VERBO in
       fi
     done
     rm -f "$REG.casa"
-    for d in /.zfs/snapshot /.zfs; do
-      if sf "ls -1 $d"; then
-        rm -f "$REG.sf"
-        printf '{"comando":"%s","esito":"errore","visibile":"%s"}\n' "$CMD" "$d"
-        exit 1
-      fi
-      # Il rifiuto deve venire dal server, non da una connessione caduta.
-      if ! rifiuto_del_server; then
-        rm -f "$REG.sf"
-        json_ko 1 rete
-      fi
-    done
+    # Cartella nascosta dalla console: `.zfs` non compare nell'elenco completo della radice.
+    sf 'ls -1a /' || { rm -f "$REG.sf"; json_ko 1 rete; }
+    if grep -Eq '(^|/)\.zfs/?$' "$REG.sf"; then
+      rm -f "$REG.sf"
+      printf '{"comando":"%s","esito":"errore","visibile":"/.zfs"}\n' "$CMD"
+      exit 1
+    fi
+    # Scrittura: una cartella nuova con un nome casuale deve essere rifiutata dal server.
+    nome=prova-amoris-$(od -An -N4 -tx1 /dev/urandom | tr -dc '0-9a-f')
+    if sf "mkdir /.zfs/snapshot/$nome"; then
+      rm -f "$REG.sf"
+      printf '{"comando":"%s","esito":"errore","scrivibile":"/.zfs/snapshot"}\n' "$CMD"
+      exit 1
+    fi
+    rifiuto_del_server || { rm -f "$REG.sf"; json_ko 1 rete; }
+    # Raggiungibile per percorso: solo un'informazione, la sola lettura non è un rischio (DR-459).
+    if sf 'ls -1 /.zfs/snapshot'; then
+      pp=true
+    else
+      rifiuto_del_server || { rm -f "$REG.sf"; json_ko 1 rete; }
+      pp=false
+    fi
     rm -f "$REG.sf"
-    json_ok ',"visibili":false'
+    json_ok ",\"nascosta\":true,\"scrittura\":\"rifiutata\",\"per_percorso\":$pp"
     ;;
 
   firewall)

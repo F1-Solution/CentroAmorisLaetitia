@@ -113,7 +113,7 @@ Invoke-RestMethod -Method Post -Headers $h -Body $piano "$api/storage_boxes/$($b
 ```
 
 L'agente non stampa né il token né `$pw`. Del sotto-account usa solo il nome utente
-(`$sub.username`, della forma `u<numero>-sub<numero>`). Il nome non è un segreto, ma non va nel
+(`$s.username` del §4.4, della forma `u<numero>-sub<numero>`). Il nome non è un segreto, ma non va nel
 repository né nel verbale.
 
 ### 4.4 [agente] Verifica
@@ -135,7 +135,7 @@ Per confermare scrivi in chat: «Confermo chiavi e init». La conferma copre i �
 parte solo dopo la tua conferma dell'impronta (sotto).
 
 ```powershell
-ssh amoris-agente sottoaccount imposta $($sub.username)
+ssh amoris-agente sottoaccount imposta $($s.username)
 ssh amoris-agente host-chiave fissa
 ```
 
@@ -185,18 +185,24 @@ con un valore nuovo del gestore di password.
 
 ## 7. Prova che il server resta nella sua cartella [agente]
 
-Criterio W5-6: con la chiave del server non si esce dalla cartella del sotto-account e non si
-raggiungono le istantanee.
+Criterio W5-6 (DR-459): con la chiave del server non si esce dalla cartella del sotto-account, la
+cartella delle istantanee è nascosta e il server non può scriverci. Prerequisito: nella console
+Hetzner, Storage Box → *Snapshots*, l'opzione *Display snapshot directory* è disattivata; script
+versione 3 (HO-076 §8).
 
 ```powershell
 ssh amoris-agente istantanee confine
 ```
 
 Lo script elenca la propria cartella. Poi controlla che `ls /` e `ls ..` mostrino la **stessa**
-cartella, e che `ls /.zfs/snapshot` e `ls /.zfs` siano rifiutati dal server.
+cartella. Controlla che `.zfs` non compaia in `ls -1a /` e che il server rifiuti `mkdir` di una
+cartella con un nome casuale in `/.zfs/snapshot`. Infine riporta se `/.zfs/snapshot` si legge per
+percorso: Hetzner lo permette anche con la cartella nascosta, ed è solo lettura.
 
-**Esito atteso:** `{"comando":"istantanee confine","esito":"ok","visibili":false}`. Con
-`"fuori_cartella"` o `"visibile"` lo script si ferma senza toccare nulla: vedi §11.
+**Esito atteso:**
+`{"comando":"istantanee confine","esito":"ok","nascosta":true,"scrittura":"rifiutata","per_percorso":true}`
+(`false` se il percorso è rifiutato). Con `"fuori_cartella"`, `"visibile"` o `"scrivibile"` lo
+script si ferma senza toccare nulla: vedi §11. Lo script non cancella e non rinomina mai nulla.
 
 ## 8. Password del repository e `init` [agente]
 
@@ -378,7 +384,8 @@ prova si ripete con `restore` su uno stack vuoto, ancora con la copia del Centro
 | `host-chiave fissa` con `"passo":"keyscan"` | l'host non risponde sulla porta 23: controlla che SSH ed esterno siano attivi sul sotto-account (§4.4) |
 | `chiave installa` con `"passo":"install-ssh-key"` | password rifiutata o SSH non attivo sul sotto-account: l'agente reimposta la password con l'API e ripete |
 | `chiave installa` con `"passo":"accesso-con-chiave"` | la chiave non è installata: ripeti `chiave installa` |
-| §7: `"fuori_cartella"` o `"visibile"` | fermati. Non scrivere backup. Controlla la cartella di base del sotto-account (§4.4) |
+| §7: `"fuori_cartella"` o `"visibile"` | fermati. Non scrivere backup. Controlla la cartella di base del sotto-account (§4.4) e che *Display snapshot directory* sia disattivato |
+| §7: `"scrivibile"` | fermati. Non scrivere backup e non cancellare nulla. Segnala: la cartella creata va controllata dalla console |
 | `init` con codice 78 | manca una variabile, o un file non è leggibile dall'utente 10003: ripeti §5 e §6 |
 | `init` con codice 12 | la password non è quella del repository: fermati e segnala |
 | La parola d'ordine di una copia non apre l'archivio | rifai la copia dal §9, se i file in chiaro esistono ancora; altrimenti, **prima di scrivere backup**, l'agente prepara una password nuova |
