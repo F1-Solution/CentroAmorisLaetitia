@@ -18,7 +18,7 @@ HOME=/root
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export LC_ALL HOME PATH
 
-VERSIONE=5
+VERSIONE=6
 SE=/opt/amoris/agente/amoris-agente
 ASKPASS=/opt/amoris/agente/amoris-askpass
 RADICE=/opt/amoris
@@ -513,12 +513,20 @@ EOF
         ambiente "$2"
         registro
         ril=$(rilascio "$2") || { printf '%s\n' "$ril"; exit 78; }
+        # auth-purge scrive conteggi ed errori su stderr, che `dc` manda nel registro: si leggono da lì.
         out=$(dc "$2" run --rm --no-deps -T api node bin/auth-purge.js)
         rc=$?
+        # Messaggio dal solo stderr, letto prima di aggiungere lo stdout al registro.
+        m=$(grep '^Pulizia non eseguita:' "$REG" | tail -n 1)
+        [ -n "$m" ] || m=$(grep -v '^[[:space:]]*$' "$REG" | tail -n 1)
+        printf '\n%s\n' "$out" >>"$REG"
+        if [ $rc -ne 0 ]; then
+          m=$(printf '%s' "$m" | tr -cd 'A-Za-z0-9 .:/_-' | cut -c1-160)
+          printf '{"comando":"%s","esito":"errore","codice":%s,"passo":"pulizia","messaggio":"%s"}\n' "$CMD" "$rc" "$m"
+          exit $rc
+        fi
         conteggi='^Pulizia eseguita: [0-9]+ sessioni e [0-9]+ righe di tentativi cancellate\.$'
-        printf '%s\n' "$out" | grep -v -E "$conteggi" >>"$REG"
-        [ $rc -eq 0 ] || json_ko $rc pulizia
-        printf '%s\n' "$out" | grep -E "$conteggi" || json_ko 1 conteggi
+        grep -E "$conteggi" "$REG" | tail -n 1 | grep . || json_ko 1 conteggi
         ;;
       *) rifiuta ;;
     esac

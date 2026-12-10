@@ -565,3 +565,4 @@ PHASE:1F WAVE:1F-W4 STATUS:complete TS:2026-11-09T09:43:27Z
 <!-- 1F-W5 2026-12-09: commit b70639c (v5). HO-059 §7 ok (nascosta, scrittura rifiutata, per_percorso true); §8 password del repository creata sul server e init ok (repository created). Restano §9-§10 all'utente. -->
 <!-- 1F-W5 2026-12-10: HO-059 §9.4 fallito (7-Zip chiede la frase una sola volta, copia illeggibile). Handoff corretto: frase chiesta due volte in PowerShell e confrontata, provata su archivio sintetico. -->
 <!-- 1F-W5 2026-12-10: HO-059 eseguito: §9 copie cifrate (impronta della copia del Centro nel §14), §10 consegna e check con la copia del Centro ok. Prossimo: HO-061 §5-§7 confermati. -->
+<!-- 1F-W5 2026-12-10: commit fb49406 (HO-059 eseguito). HO-061 §5 ok, §6 firewall ok, §7 timer installati; pulizia fallita con codice 1 e conteggi cercati su stdout: script versione 6, 82 prove, in attesa di installazione. -->

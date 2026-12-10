@@ -189,3 +189,16 @@ decisione registrata.
 
 L'agente compila l'esito con le uscite dei §5–§7. Tu confermi in chat i due passi che scrivono
 (§6 e §7). Non incollare valori dei file d'ambiente.
+
+## 12. Esito
+
+Eseguito dall'agente il 2026-12-10, con le conferme in chat per il §6 e il §7.
+
+| Passo | Esito |
+|---|---|
+| §5 `stato` | production e staging: `db-init` e `objects-init` usciti con 0, gli altri servizi `running healthy` |
+| §6 firewall | `firewall installa production` e `firewall verifica production`: `"esito":"ok"`; timer di rinnovo attivo |
+| §7 timer | `pulizia installa`: `"esito":"ok"` |
+| §7 esecuzione | production e staging: `"passo":"pulizia"`, codice 1. Lo script versione 5 cercava i conteggi su stdout, ma `auth-purge` li scrive su stderr, e non riportava il messaggio d'errore. La versione 6 corregge entrambe le cose; la causa del codice 1 la dà il registro sul server |
+
+Più di 5 connessioni SSH in 30 secondi fanno scattare `ufw limit` (HO-062): l'agente distanzia i comandi.

@@ -72,7 +72,7 @@ const calls = (): string[] =>
     .filter((l) => l !== '');
 const reset = (): void => {
   bash(
-    `rm -f ${FINTO}/chiamate.log ${FINTO}/rc ${FINTO}/zfs ${FINTO}/home ${FINTO}/rete ${FINTO}/radice ${FINTO}/ssh-rc ${FINTO}/fw-rc ${FINTO}/keyscan-male ${FINTO}/keyscan-due ${FINTO}/rete-radice ${FINTO}/zfs-publickey ${FINTO}/pulizia-male ${FINTO}/zfs-elenco ${FINTO}/zfs-scrivibile ${FINTO}/mkdir-msg ${FINTO}/radice-negata ${FINTO}/zfs-casa; true`,
+    `rm -f ${FINTO}/chiamate.log ${FINTO}/rc ${FINTO}/zfs ${FINTO}/home ${FINTO}/rete ${FINTO}/radice ${FINTO}/ssh-rc ${FINTO}/fw-rc ${FINTO}/keyscan-male ${FINTO}/keyscan-due ${FINTO}/rete-radice ${FINTO}/zfs-publickey ${FINTO}/pulizia-male ${FINTO}/zfs-elenco ${FINTO}/zfs-scrivibile ${FINTO}/mkdir-msg ${FINTO}/radice-negata ${FINTO}/zfs-casa ${FINTO}/pulizia-errore; true`,
   );
 };
 const jsonLines = (r: Result): Record<string, unknown>[] =>
@@ -89,9 +89,11 @@ echo "docker $*" >> ${FINTO}/chiamate.log
 case "$*" in
   *" ps "*) echo "db running healthy"; echo "api running healthy" ;;
   *auth-purge*)
+    # Come bin/auth-purge.js: conteggi ed errori su stderr.
     echo "${NOISE}-stdout"
-    if [ -e ${FINTO}/pulizia-male ]; then echo "Pulizia eseguita: ${SECRET}"
-    else echo "Pulizia eseguita: 1 sessioni e 2 righe di tentativi cancellate."; fi
+    if [ -e ${FINTO}/pulizia-errore ]; then cat ${FINTO}/pulizia-errore >&2; exit 1; fi
+    if [ -e ${FINTO}/pulizia-male ]; then echo "Pulizia eseguita: ${SECRET}" >&2
+    else echo "Pulizia eseguita: 1 sessioni e 2 righe di tentativi cancellate." >&2; fi
     ;;
   *" run "*)
     echo "${NOISE}-stdout"
@@ -320,7 +322,7 @@ describe('comandi consentiti', () => {
   it('versione', () => {
     const r = agente('versione');
     expect(r.status, r.stderr).toBe(0);
-    expect(jsonLines(r)).toEqual([{ comando: 'versione', versione: 5 }]);
+    expect(jsonLines(r)).toEqual([{ comando: 'versione', versione: 6 }]);
   });
 
   it('stato usa la cartella reale del rilascio, non «corrente», e stampa servizi e salute', () => {
@@ -383,7 +385,7 @@ describe('comandi consentiti', () => {
     bash('touch /etc/systemd/system/amoris-backup-out-production.service');
     const r = agente('timer installa');
     expect(r.status, r.stderr).toBe(0);
-    expect(jsonLines(r)).toEqual([{ comando: 'timer installa', esito: 'ok', versione: 5 }]);
+    expect(jsonLines(r)).toEqual([{ comando: 'timer installa', esito: 'ok', versione: 6 }]);
     const units = bash(
       'cd /etc/systemd/system && cat amoris-backup.service amoris-backup.timer amoris-backup-check.service amoris-backup-check.timer',
     );
@@ -780,6 +782,35 @@ describe('versione 2: HO-059 e HO-061', () => {
     expect(r.status, r.stdout + r.stderr).toBe(0);
     expect(r.stdout.trim()).toBe('Pulizia eseguita: 1 sessioni e 2 righe di tentativi cancellate.');
     expect(calls()).toEqual([`docker ${COMPOSE} run --rm --no-deps -T api node bin/auth-purge.js`]);
+  });
+
+  it('pulizia esegui fallita riporta il messaggio di auth-purge, ripulito', () => {
+    reset();
+    bash(
+      `cat > ${FINTO}/pulizia-errore`,
+      [],
+      'Pulizia non eseguita: permission denied for table "sessions" {x}',
+    );
+    const r = agente('pulizia esegui production');
+    expect(r.status).toBe(1);
+    expect(jsonLines(r)[0]).toEqual({
+      comando: 'pulizia esegui production',
+      esito: 'errore',
+      codice: 1,
+      passo: 'pulizia',
+      messaggio: 'Pulizia non eseguita: permission denied for table sessions x',
+    });
+  });
+
+  it('pulizia esegui fallita senza la riga di auth-purge riporta l’ultima riga del registro', () => {
+    reset();
+    bash(`cat > ${FINTO}/pulizia-errore`, [], 'Error response from daemon: no such image');
+    const r = agente('pulizia esegui production');
+    expect(r.status).toBe(1);
+    expect(jsonLines(r)[0]).toMatchObject({
+      passo: 'pulizia',
+      messaggio: 'Error response from daemon: no such image',
+    });
   });
 
   it('da root, l’unità della pulizia passa il comando come un solo argomento', () => {
