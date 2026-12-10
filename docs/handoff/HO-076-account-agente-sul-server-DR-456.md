@@ -118,10 +118,14 @@ scp -i "$env:USERPROFILE\.ssh\amoris_vps" infra/deploy/agente/amoris-agente.sh i
 2. **[server]** Crea l'account senza cartella personale e senza password utilizzabile:
 
    ```bash
-   sudo useradd -M -d /nonexistent -s /bin/sh agente
+   sudo useradd -M -d / -s /bin/sh agente
    sudo usermod -p '*' agente
    id agente
    ```
+
+   Con `-d /` `sshd` non stampa «Could not chdir to home directory»; `/` è di root e l'agente non
+   può scriverci. Sul server del 2026-12-09, creato con `-d /nonexistent`, lo ha corretto
+   `sudo usermod -d / agente` il 2026-12-10.
 
    **Esito atteso:** `id` mostra solo il gruppo `agente`, **non** `docker` né `sudo`.
 
@@ -192,7 +196,7 @@ ssh -i "$env:USERPROFILE\.ssh\amoris_vps" gestore@<IPv4> "echo ACCESSO-GESTORE-O
 
 **Esito atteso:**
 
-- prima riga: `{"comando":"versione","versione":6}` (versione attuale);
+- prima riga: `{"comando":"versione","versione":7}` (versione attuale);
 - `id` e la sessione senza comando: `amoris-agente: comando non consentito` e `codice: 64`;
 - l'ultima riga: `ACCESSO-GESTORE-OK`.
 

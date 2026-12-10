@@ -160,6 +160,11 @@ cosa subito e stampa solo la riga dei conteggi.
 cancellate.»; `timer stato` mostra le prossime esecuzioni. Quando lo staging è spento (DR-439) la sua
 pulizia fallisce senza conseguenze: la ripete il giorno dopo, con `Persistent=true`.
 
+Finché la T9 non ripristina lo schema il database non ha la tabella `sessions`: dalla versione 7
+(D346, DR-460) la risposta è `{"comando":"pulizia esegui production","esito":"ok","saltata":"schema assente"}`.
+In caso d'errore lo script riporta solo un `motivo`: `permesso`, `immagine`, `connessione`, `query`
+o `sconosciuto`.
+
 ### 7.1 [tu] Diagnosi della pulizia (2026-12-10)
 
 Con lo script versione 6 la pulizia risponde `Failed query: delete from sessions ...` in entrambi gli

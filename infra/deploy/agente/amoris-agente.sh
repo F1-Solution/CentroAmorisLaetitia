@@ -18,7 +18,7 @@ HOME=/root
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export LC_ALL HOME PATH
 
-VERSIONE=6
+VERSIONE=7
 SE=/opt/amoris/agente/amoris-agente
 ASKPASS=/opt/amoris/agente/amoris-askpass
 RADICE=/opt/amoris
@@ -513,16 +513,29 @@ EOF
         ambiente "$2"
         registro
         ril=$(rilascio "$2") || { printf '%s\n' "$ril"; exit 78; }
+        # D346: prima del ripristino della T9 il database non ha tabelle; si guarda solo se `sessions` esiste.
+        t=$(dc "$2" exec -T db sh -c 'psql -X -tA -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT to_regclass('"'"'public.sessions'"'"') IS NOT NULL"' | tr -d '[:space:]')
+        case $t in
+          t) ;;
+          f)
+            json_ok ',"saltata":"schema assente"'
+            exit 0
+            ;;
+          *) json_ko 1 schema ;;
+        esac
         # auth-purge scrive conteggi ed errori su stderr, che `dc` manda nel registro: si leggono da lì.
         out=$(dc "$2" run --rm --no-deps -T api node bin/auth-purge.js)
         rc=$?
-        # Messaggio dal solo stderr, letto prima di aggiungere lo stdout al registro.
-        m=$(grep '^Pulizia non eseguita:' "$REG" | tail -n 1)
-        [ -n "$m" ] || m=$(grep -v '^[[:space:]]*$' "$REG" | tail -n 1)
         printf '\n%s\n' "$out" >>"$REG"
         if [ $rc -ne 0 ]; then
-          m=$(printf '%s' "$m" | tr -cd 'A-Za-z0-9 .:/_-' | cut -c1-160)
-          printf '{"comando":"%s","esito":"errore","codice":%s,"passo":"pulizia","messaggio":"%s"}\n' "$CMD" "$rc" "$m"
+          # Solo una parola da un elenco fisso, mai testo del registro (revisione di sicurezza, DR-450).
+          if grep -qi 'permission denied' "$REG"; then motivo=permesso
+          elif grep -qiE 'no such image|pull access denied|unable to find image' "$REG"; then motivo=immagine
+          elif grep -qiE 'ECONNREFUSED|ENOTFOUND|connect|timeout' "$REG"; then motivo=connessione
+          elif grep -q '^Pulizia non eseguita:' "$REG"; then motivo=query
+          else motivo=sconosciuto
+          fi
+          printf '{"comando":"%s","esito":"errore","codice":%s,"passo":"pulizia","motivo":"%s"}\n' "$CMD" "$rc" "$motivo"
           exit $rc
         fi
         conteggi='^Pulizia eseguita: [0-9]+ sessioni e [0-9]+ righe di tentativi cancellate\.$'
