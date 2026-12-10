@@ -566,3 +566,4 @@ PHASE:1F WAVE:1F-W4 STATUS:complete TS:2026-11-09T09:43:27Z
 <!-- 1F-W5 2026-12-10: HO-059 §9.4 fallito (7-Zip chiede la frase una sola volta, copia illeggibile). Handoff corretto: frase chiesta due volte in PowerShell e confrontata, provata su archivio sintetico. -->
 <!-- 1F-W5 2026-12-10: HO-059 eseguito: §9 copie cifrate (impronta della copia del Centro nel §14), §10 consegna e check con la copia del Centro ok. Prossimo: HO-061 §5-§7 confermati. -->
 <!-- 1F-W5 2026-12-10: commit fb49406 (HO-059 eseguito). HO-061 §5 ok, §6 firewall ok, §7 timer installati; pulizia fallita con codice 1 e conteggi cercati su stdout: script versione 6, 82 prove, in attesa di installazione. -->
+<!-- 1F-W5 2026-12-10: commit 5d9f429 (versione 6). Pulizia: Failed query su delete from sessions in entrambi gli ambienti; diagnosi in sola lettura affidata al manutentore (HO-061 §7.1). -->

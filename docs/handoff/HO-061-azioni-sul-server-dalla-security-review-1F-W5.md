@@ -160,6 +160,33 @@ cosa subito e stampa solo la riga dei conteggi.
 cancellate.»; `timer stato` mostra le prossime esecuzioni. Quando lo staging è spento (DR-439) la sua
 pulizia fallisce senza conseguenze: la ripete il giorno dopo, con `Persistent=true`.
 
+### 7.1 [tu] Diagnosi della pulizia (2026-12-10)
+
+Con lo script versione 6 la pulizia risponde `Failed query: delete from sessions ...` in entrambi gli
+ambienti. Il messaggio non dice la causa. Questo controllo la cerca senza cambiare nulla: lavora in una
+transazione annullata, con il ruolo dell'API, e stampa solo proprietari, permessi e il numero di righe
+o l'errore. Nessun dato delle tabelle.
+
+**[server, come `gestore`]**
+
+```bash
+R=$(sudo readlink -f /opt/amoris/rilasci/production/corrente)
+sudo docker compose -f "$R/infra/deploy/compose.yml" --env-file /opt/amoris/segreti/production.env --env-file "$R/rilascio.env" exec -T db sh -c 'psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+SELECT tablename, tableowner FROM pg_tables WHERE tablename IN ('sessions', 'audit_log');
+BEGIN;
+SET LOCAL ROLE amoris_app;
+SELECT has_table_privilege('sessions', 'DELETE') AS sessions_delete,
+       has_table_privilege('audit_log', 'UPDATE') AS audit_update,
+       has_table_privilege('audit_log', 'DELETE') AS audit_delete;
+DELETE FROM sessions WHERE expires_at < now() - interval '30 days' OR revoked_at < now() - interval '30 days';
+DELETE FROM audit_log WHERE false;
+ROLLBACK;
+SQL
+```
+
+**Esito atteso:** due proprietari, tre `t` o `f`, due righe `DELETE <n>` oppure una riga `ERROR: ...`,
+infine `ROLLBACK`. Incolla in chat tutta l'uscita: non contiene dati personali.
+
 ## 8. Procedura E — Account e secondo fattore
 
 - **Primo account di produzione (R24):** `account-create` funziona sul server con `--ambiente <production|staging> --conferma`, genera la password temporanea e impone TOTP e cambio al primo accesso; comando completo in `infra/deploy/README.md` §3, «Primo account» (DR-228, DR-398).
