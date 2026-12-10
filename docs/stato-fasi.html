@@ -61,7 +61,7 @@
 <main>
   <h1>Stato delle fasi</h1>
   <p class="sub">Centro per la Famiglia Amoris Laetitia · aggiornato il <strong>2026-12-06</strong> ·
-    ultimo commit <code>214087e</code> · fonti: <code>ROADMAP.md</code>, <code>PROGRESS.md</code>,
+    ultimo commit <code>b70639c</code> · fonti: <code>ROADMAP.md</code>, <code>PROGRESS.md</code>,
     <code>.planning/phases/1F/W5-PLAN.md</code></p>
 
   <div class="gate"><strong>Gate pre-gestionale: non superato.</strong> 14 condizioni su 15 soddisfatte.
@@ -96,7 +96,7 @@
       <tr class="sub2" data-done><td>Caddy 2.11.9</td><td>Aggiornamento nel codice; 4 suite e e2e 71/71</td><td><span class="s ok">completato</span></td><td><code>41fa537</code>, DR-446</td></tr>
       <tr class="sub2" data-done><td>T6</td><td>Server, DNS e GitHub (handoff)</td><td><span class="s ok">completata</span></td><td>2026-12-05, vedi sotto</td></tr>
       <tr class="sub2" data-done><td>T7</td><td>Primo rilascio sullo staging e certificato vero</td><td><span class="s ok">completata</span></td><td>2026-12-05, run 47494404956</td></tr>
-      <tr class="sub2"><td>T8</td><td>Produzione non pubblicata, chiavi e backup</td><td><span class="s run">in corso</span></td><td>produzione rilasciata (HO-072); HO-059 §4–§6 eseguiti, §7 in attesa della versione 3</td></tr>
+      <tr class="sub2"><td>T8</td><td>Produzione non pubblicata, chiavi e backup</td><td><span class="s run">in corso</span></td><td>produzione rilasciata (HO-072); HO-059 eseguito (repository, copie cifrate, consegna al Centro); HO-061 §5–§7 in corso</td></tr>
       <tr class="sub2"><td>T9</td><td>Dati sintetici, ripristino sul server e prove</td><td><span class="s wait">in attesa</span></td><td></td></tr>
       <tr class="sub2"><td>T10</td><td>Documenti, audit e chiusura della W5</td><td><span class="s wait">in attesa</span></td><td></td></tr>
       <tr class="sub1"><td>1F-W6</td><td>Moduli, email e privacy</td><td><span class="s wait">in attesa</span></td><td>dopo il parere MI-06</td></tr>
@@ -135,7 +135,7 @@
       <tr data-done><td><a href="handoff/HO-063-dns-dello-staging-1F-W5.md">HO-063</a></td><td>Record DNS dello staging, certificato di prova</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
       <tr data-done><td><a href="handoff/HO-070-primo-rilascio-staging-1F-W5.md">HO-070</a></td><td>Primo rilascio sullo staging e certificato vero (T7)</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
       <tr data-done><td><a href="handoff/HO-072-rilascio-produzione-non-pubblicata-1F-W5.md">HO-072</a></td><td>Rilascio della produzione non pubblicata (T8)</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
-      <tr><td><a href="handoff/HO-059-chiavi-dei-backup-1F-W5.md">HO-059</a></td><td>Sotto-account, istantanee e chiavi dei backup (T8, DR-438)</td><td><span class="s run">in corso</span> §4–§6 fatti; §7 dopo la versione 3 (DR-459)</td></tr>
+      <tr><td><a href="handoff/HO-059-chiavi-dei-backup-1F-W5.md">HO-059</a></td><td>Sotto-account, istantanee e chiavi dei backup (T8, DR-438)</td><td><span class="s ok">eseguito</span> 2026-12-10</td></tr>
       <tr><td><a href="handoff/HO-076-account-agente-sul-server-DR-456.md">HO-076</a></td><td>Account <code>agente</code>: comando forzato, <code>sudo</code> solo per lo script (DR-456)</td><td><span class="s ok">eseguito</span> 2026-12-09</td></tr>
       <tr><td><a href="handoff/HO-075-timer-del-backup-e-istantanee-1F-W5.md">HO-075</a></td><td>Timer del backup e istantanee, eseguito dall'agente (T8, DR-455, DR-457)</td><td><span class="s wait">dopo HO-059 e HO-061 §6</span></td></tr>
       <tr data-done><td><a href="handoff/HO-071-chiave-di-rilascio-rifatta-1F-W5.md">HO-071</a></td><td>Chiave di rilascio rifatta con caricamento esatto</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
@@ -148,8 +148,7 @@
   <table>
     <thead><tr><th>#</th><th>Azione</th><th>Dove</th><th>Blocca</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td>Installare lo script versione 3 (HO-076 §8); poi io rilancio HO-059 §7 e §8; poi a te gestore di password, due copie cifrate, consegna al Centro</td><td><a href="handoff/HO-059-chiavi-dei-backup-1F-W5.md">HO-059</a></td><td>T8</td></tr>
-      <tr><td>2</td><td>Archivio cifrato di <code>source-private/</code> e <code>.reference/</code>, elenco dei volumi, poi cancellazioni con conferma (DR-450; volumi <code>wpref</code> compresi, DR-454)</td><td><a href="handoff/HO-073-dati-reali-fuori-dallo-sviluppo-DR-450.md">HO-073</a></td><td>parere MI-06 «subito»</td></tr>
+      <tr><td>1</td><td>Archivio cifrato di <code>source-private/</code> e <code>.reference/</code>, elenco dei volumi, poi cancellazioni con conferma (DR-450; volumi <code>wpref</code> compresi, DR-454)</td><td><a href="handoff/HO-073-dati-reali-fuori-dallo-sviluppo-DR-450.md">HO-073</a></td><td>parere MI-06 «subito»</td></tr>
       <tr class="muted"><td>poi</td><td>Decisioni D229 (PDF importati), D227 (sonda esterna), D230 (finestra del passaggio)</td><td>chat, quando le formulo</td><td>1F-W7, 1F-W8</td></tr>
     </tbody>
   </table>

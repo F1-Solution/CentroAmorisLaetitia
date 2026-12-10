@@ -269,13 +269,29 @@ una cartella leggibile solo da te.
 
 ### 9.4 Copia del manutentore [PC]
 
-1. Esegui. 7-Zip chiede una parola d'ordine due volte: usa una frase lunga e nuova:
+1. Esegui. 7-Zip chiede la parola d'ordine una sola volta e non la mostra, quindi un errore di
+   battitura rende la copia illeggibile. Per questo la frase si chiede due volte in PowerShell, si
+   confrontano le due battiture e solo dopo si passa a 7-Zip. Usa una frase lunga e nuova:
 
    ```powershell
    $sz = 'C:\Program Files\7-Zip\7z.exe'
-   & $sz a -t7z -mhe=on -p copia-manutentore.7z chiavi-backup.tar
-   & $sz t -p copia-manutentore.7z
+   function Read-Frase {
+     $a = [Net.NetworkCredential]::new('', (Read-Host 'Parola d''ordine' -AsSecureString)).Password
+     $b = [Net.NetworkCredential]::new('', (Read-Host 'Ripetila' -AsSecureString)).Password
+     if ($a -cne $b) { throw 'Le due battiture non coincidono: riesegui.' }
+     if ($a.Length -lt 16) { throw 'Frase più corta di 16 caratteri: riesegui.' }
+     $a
+   }
+   $pw = Read-Frase
+   & $sz a -t7z -mhe=on "-p$pw" copia-manutentore.7z chiavi-backup.tar
+   & $sz t "-p$pw" copia-manutentore.7z
+   Remove-Variable pw
    ```
+
+   La prova deve finire con `Everything is Ok`. La frase passa per un attimo sulla riga di comando
+   di 7-Zip, sul tuo PC: è accettabile, perché chi potesse leggerla leggerebbe già
+   `chiavi-backup.tar` in chiaro. Se la prova dà `Wrong password?`, cancella la copia con
+   `Remove-Item copia-manutentore.7z` e ripeti il passo.
 
 2. Nel gestore di password, crea la voce «Backup Amoris — parola d'ordine della copia del
    manutentore».
@@ -284,11 +300,15 @@ una cartella leggibile solo da te.
 
 ### 9.5 Copia del Centro [PC]
 
-1. Esegui. Usa una parola d'ordine **diversa** da quella del manutentore:
+1. Esegui nella stessa finestra di PowerShell del §9.4, perché usa `$sz` e `Read-Frase`. Usa una
+   parola d'ordine **diversa** da quella del manutentore. La prova deve finire con
+   `Everything is Ok`:
 
    ```powershell
-   & $sz a -t7z -mhe=on -p copia-centro.7z chiavi-backup.tar
-   & $sz t -p copia-centro.7z
+   $pw = Read-Frase
+   & $sz a -t7z -mhe=on "-p$pw" copia-centro.7z chiavi-backup.tar
+   & $sz t "-p$pw" copia-centro.7z
+   Remove-Variable pw
    Get-FileHash -Algorithm SHA256 copia-centro.7z
    ```
 
@@ -426,4 +446,22 @@ File in chiaro cancellati da server e PC: sì
 
 ## 14. Esito
 
-Da compilare dopo l'esecuzione.
+**Eseguito** il 2026-12-09 (§4–§8, agente) e il 2026-12-10 (§9–§10, manutentore). Nessun nome utente,
+nome di server o valore segreto è riportato qui.
+
+| Passo | Esito |
+|---|---|
+| §4 token | Read & Write, creato e revocato dopo il §6 il 2026-12-09 |
+| §4.3–§4.4 | sotto-account creato; istantanee 10 alle 05:00 UTC; cartella di base e accessi come attesi |
+| §5 | impronta ED25519 della Storage Box confrontata con quella pubblicata da Hetzner: coincide |
+| §6 | chiave installata (`rc=0`), password del sotto-account reimpostata con l'API |
+| §7 | script versione 5: `{"esito":"ok","nascosta":true,"scrittura":"rifiutata","per_percorso":true}` (DR-459) |
+| §8 | password del repository creata sul server, mai stampata; `init` ok, repository creato |
+| §9.1 | password nel gestore di password; `wc -c` = 65 |
+| §9.4 | copia del manutentore creata, provata e custodita fuori dal server; primo tentativo illeggibile per la frase non confermata da 7-Zip, rifatto con la procedura corretta |
+| §9.5 | copia del Centro provata; impronta SHA256 `0B80C22B7DBDE7985D259FDFDAB01401458FD29A73C8ED2513284D904E956E24` |
+| §10.1 | copia del Centro consegnata il 2026-12-10, verbale firmato; parola d'ordine consegnata a parte |
+| §10.2 | `check` con la copia del Centro: ok, il 2026-12-10 |
+| §9.3, §9.6 | file in chiaro cancellati da server e PC |
+
+La prova con `restore` su uno stack vuoto, sempre con la copia del Centro, resta nella T9.
