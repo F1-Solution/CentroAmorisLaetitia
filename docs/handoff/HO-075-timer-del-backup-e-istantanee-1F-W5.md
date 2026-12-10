@@ -1,6 +1,6 @@
 # HO-075 — Timer del backup, rotazione e istantanee (Fase 1F, W5, T8)
 
-**Stato:** ⏳ **da eseguire** dopo HO-076, HO-059 e HO-061 §6. **Esegue l'agente** (DR-456) con
+**Stato:** 🔄 **§3–§6 eseguiti** il 2026-12-10; §7 e revoca del token (§8) restano. Prima: ⏳ da eseguire dopo HO-076, HO-059 e HO-061 §6. **Esegue l'agente** (DR-456) con
 l'account `agente`; tu approvi in chat i due passi che scrivono (§5 e §6) e crei e revochi il token
 Hetzner (§3 e §8).
 
@@ -173,4 +173,15 @@ HO-075: token creato in sola lettura, revocato il <data>.
 
 ## 11. Esito
 
-Da compilare dopo l'esecuzione.
+Eseguito dall'agente il 2026-12-10 con lo script versione 7, dopo «Confermo il primo backup» e
+«Confermo l'installazione dei timer».
+
+| Passo | Esito |
+|---|---|
+| §3 token | sola lettura, caricato nella sessione dell'agente; revoca al §8 |
+| §4.1 piano | `max_snapshots 10`, `hour 5`, `minute 0`, giorni vuoti; 1 istantanea, automatica |
+| §4.2 confine | `"esito":"ok","nascosta":true,"scrittura":"rifiutata","per_percorso":true` |
+| §5 backup | `"outcome":"ok"`, 5 s, dump di 1895 byte (database senza schema fino alla T9), 0 oggetti, `snapshot_id` di 64 caratteri |
+| §5 check | `"outcome":"ok"`, 9 s |
+| §6 timer | `{"comando":"timer installa","esito":"ok","versione":7}`; backup venerdì 11 alle 02:00, `check` lunedì 14 alle 03:00 (ora del server, CET); tutte le unità `success 0` |
+| §7 | da fare dopo le 05:30 dell'11 dicembre, con un nuovo token |

@@ -1,6 +1,6 @@
 # HO-061 — Azioni sul server nate dalla security review (Fase 1F, W5)
 
-**Stato:** ⏳ **§5–§7 da eseguire** dopo HO-076 e HO-059. Dal 2026-12-06 li **esegue l'agente** con
+**Stato:** ✅ **§5–§7 eseguiti** il 2026-12-10 (esito al §12); §8–§10 restano come procedure e decisioni della `1F-W5`. Prima: ⏳ da eseguire dopo HO-076 e HO-059. Dal 2026-12-06 li **esegue l'agente** con
 l'account `agente` (DR-456); il §4 è stato eseguito con HO-067 e HO-069. Questo documento raccoglie
 ciò che la `1F-W4` lascia da fare sul server.
 
@@ -234,5 +234,6 @@ Eseguito dall'agente il 2026-12-10, con le conferme in chat per il §6 e il §7.
 | §7 esecuzione | production e staging: `"passo":"pulizia"`, codice 1. Lo script versione 5 cercava i conteggi su stdout, ma `auth-purge` li scrive su stderr, e non riportava il messaggio d'errore. La versione 6 corregge entrambe le cose; la causa del codice 1 la dà il registro sul server |
 | §7 versione 6 | production e staging: `Failed query: delete from sessions ...` |
 | §7.1 diagnosi | nessuna tabella `sessions` né `audit_log`: `relation "sessions" does not exist`. Atteso: HO-070 e HO-072 hanno rilasciato senza migrazioni, lo schema arriva con il ripristino della T9. Non è un errore del codice né dei permessi; seguito in D346 |
+| §7 versione 7 | production e staging: `"esito":"ok","saltata":"schema assente"` (DR-460); la pulizia riparte da sola dopo il ripristino della T9 |
 
 Più di 5 connessioni SSH in 30 secondi fanno scattare `ufw limit` (HO-062): l'agente distanzia i comandi.
