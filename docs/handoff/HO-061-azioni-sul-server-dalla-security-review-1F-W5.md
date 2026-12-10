@@ -227,5 +227,7 @@ Eseguito dall'agente il 2026-12-10, con le conferme in chat per il §6 e il §7.
 | §6 firewall | `firewall installa production` e `firewall verifica production`: `"esito":"ok"`; timer di rinnovo attivo |
 | §7 timer | `pulizia installa`: `"esito":"ok"` |
 | §7 esecuzione | production e staging: `"passo":"pulizia"`, codice 1. Lo script versione 5 cercava i conteggi su stdout, ma `auth-purge` li scrive su stderr, e non riportava il messaggio d'errore. La versione 6 corregge entrambe le cose; la causa del codice 1 la dà il registro sul server |
+| §7 versione 6 | production e staging: `Failed query: delete from sessions ...` |
+| §7.1 diagnosi | nessuna tabella `sessions` né `audit_log`: `relation "sessions" does not exist`. Atteso: HO-070 e HO-072 hanno rilasciato senza migrazioni, lo schema arriva con il ripristino della T9. Non è un errore del codice né dei permessi; seguito in D346 |
 
 Più di 5 connessioni SSH in 30 secondi fanno scattare `ufw limit` (HO-062): l'agente distanzia i comandi.
