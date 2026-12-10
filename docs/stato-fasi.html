@@ -60,9 +60,9 @@
 <body>
 <main>
   <h1>Stato delle fasi</h1>
-  <p class="sub">Centro per la Famiglia Amoris Laetitia · aggiornato il <strong>2026-12-06</strong> ·
-    ultimo commit <code>9f8f32b</code> · fonti: <code>ROADMAP.md</code>, <code>PROGRESS.md</code>,
-    <code>.planning/phases/1F/W5-PLAN.md</code></p>
+  <p class="sub">Centro per la Famiglia Amoris Laetitia · aggiornato il <strong>2026-12-10</strong> ·
+    ultimo commit <code>a719205</code> · fonti: <code>ROADMAP.md</code>, <code>PROGRESS.md</code>,
+    <code>.planning/phases/1F/W5-PLAN.md</code>, <code>W6-PLAN.md</code></p>
 
   <div class="gate"><strong>Gate pre-gestionale: non superato.</strong> 14 condizioni su 15 soddisfatte.
     Manca la 15: deploy su staging e produzione verificati, con il rientro provato (Fase 1F).
@@ -99,7 +99,7 @@
       <tr class="sub2"><td>T8</td><td>Produzione non pubblicata, chiavi e backup</td><td><span class="s run">in corso</span></td><td>produzione rilasciata (HO-072); HO-059 eseguito; HO-061 §5–§7 eseguiti (pulizia saltata fino alla T9, DR-460); HO-075: primo backup e check ok, timer installati; verifica del giorno dopo l'11 dicembre</td></tr>
       <tr class="sub2"><td>T9</td><td>Dati sintetici, ripristino sul server e prove</td><td><span class="s wait">in attesa</span></td><td></td></tr>
       <tr class="sub2"><td>T10</td><td>Documenti, audit e chiusura della W5</td><td><span class="s wait">in attesa</span></td><td></td></tr>
-      <tr class="sub1"><td>1F-W6</td><td>Moduli, email e privacy</td><td><span class="s wait">in attesa</span></td><td>dopo il parere MI-06</td></tr>
+      <tr class="sub1"><td>1F-W6</td><td>Moduli, email e privacy</td><td><span class="s run">in corso</span></td><td>piano <code>W6-PLAN.md</code> scritto il 2026-12-10, in parallelo alla fine della W5 (solo codice locale); decisioni DR-461…DR-464 registrate (D347 C, D349 A, D350 A, D351 B); D348 da chiarire; D352–D353 aperte; T2–T5 sbloccate</td></tr>
       <tr class="sub1"><td>1F-W7</td><td>Contenuti e prove sullo staging</td><td><span class="s wait">in attesa</span></td><td>decisione D229 prima</td></tr>
       <tr class="sub1"><td>1F-W8</td><td>Rilascio in produzione</td><td><span class="s wait">in attesa</span></td><td>decisioni D227 e D230 prima</td></tr>
       <tr class="sub1"><td>1F-W9</td><td>Audit e chiusura della 1F: il gate si chiude qui</td><td><span class="s wait">in attesa</span></td><td></td></tr>
@@ -150,6 +150,7 @@
     <tbody>
       <tr><td>1</td><td>Revoca il token Hetzner di oggi; dopo le 05:30 dell'11 dicembre nuovo token di sola lettura per la verifica del giorno dopo, poi revoca</td><td><a href="handoff/HO-075-timer-del-backup-e-istantanee-1F-W5.md">HO-075</a></td><td>T8</td></tr>
       <tr><td>2</td><td>Archivio cifrato di <code>source-private/</code> e <code>.reference/</code>, elenco dei volumi, poi cancellazioni con conferma (DR-450; volumi <code>wpref</code> compresi, DR-454)</td><td><a href="handoff/HO-073-dati-reali-fuori-dallo-sviluppo-DR-450.md">HO-073</a></td><td>parere MI-06 «subito»</td></tr>
+      <tr><td>3</td><td>Chiarire D348 (registro e storico delle partecipazioni agli eventi); decidere D352 (testi dell'informativa e dell'avviso nei moduli) e D353 (nomi degli oggetti nel registro)</td><td>chat</td><td>1F-W6 T6, T7</td></tr>
       <tr class="muted"><td>poi</td><td>Decisioni D229 (PDF importati), D227 (sonda esterna), D230 (finestra del passaggio)</td><td>chat, quando le formulo</td><td>1F-W7, 1F-W8</td></tr>
     </tbody>
   </table>
