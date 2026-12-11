@@ -576,3 +576,6 @@ PHASE:1F WAVE:1F-W4 STATUS:complete TS:2026-11-09T09:43:27Z
 <!-- 1F-W6 T2–T6 scritte nel codice locale, revisione separata senza CRITICAL/HIGH, correzioni su scadenza a 6 mesi e conteggi; commit in attesa di conferma. 2026-12-11T01:07:32Z -->
 <!-- 1F-W6 T2–T6 commit cb3796b; T8 documenti (moduli-e-posta-1F-W6.md, README deploy, HO-077, HO-078) scritti; T7 in attesa di D355–D357. 2026-12-11T05:17:20Z -->
 <!-- 1F-W6: D355 B (DR-468), D356 C (DR-469), D357 A (DR-470) registrate; T7 avviata. 2026-12-11T05:49:14Z -->
+<!-- 1F-W5 T8: HO-075 §7 eseguito, backup notturno ok e istantanea automatica del 2026-12-11; T8 completata, resta la revoca del token. 2026-12-11T06:16:00Z -->
+<!-- 1F-W6 T7 scritta (avvisi A.2/A.4, tipo di avviso, migrazione 0015, schermata Moduli), revisione senza CRITICAL/HIGH, due correzioni; commit in attesa di conferma. 2026-12-11T06:33:09Z -->
+<!-- 1F-W5 T8: token di HO-075 revocato dal proprietario il 2026-12-11; HO-075 chiuso. 2026-12-11T07:26:52Z -->

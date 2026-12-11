@@ -1,6 +1,6 @@
 # HO-075 — Timer del backup, rotazione e istantanee (Fase 1F, W5, T8)
 
-**Stato:** 🔄 **§3–§6 eseguiti** il 2026-12-10; §7 e revoca del token (§8) restano. Prima: ⏳ da eseguire dopo HO-076, HO-059 e HO-061 §6. **Esegue l'agente** (DR-456) con
+**Stato:** ✅ **chiuso** — §3–§7 eseguiti (2026-12-10 e 2026-12-11), token revocato dal proprietario il 2026-12-11 (§8). Prima: ⏳ da eseguire dopo HO-076, HO-059 e HO-061 §6. **Esegue l'agente** (DR-456) con
 l'account `agente`; tu approvi in chat i due passi che scrivono (§5 e §6) e crei e revochi il token
 Hetzner (§3 e §8).
 
@@ -126,7 +126,9 @@ Con `Persistent=true` un'esecuzione persa a server spento parte al riavvio.
 
 ## 7. [agente] Verifica del giorno dopo
 
-Dopo le 05:30 del giorno successivo, con un nuovo token di sola lettura (§3):
+Dopo le 07:00 (ora italiana) del giorno successivo, con un nuovo token di sola lettura (§3). L'ora del
+piano delle istantanee è in UTC: le 05:00 del piano sono le 06:00 italiane d'inverno, e l'istantanea
+compare entro un'ora.
 
 ```powershell
 ssh amoris-agente journal
@@ -184,4 +186,7 @@ Eseguito dall'agente il 2026-12-10 con lo script versione 7, dopo «Confermo il 
 | §5 backup | `"outcome":"ok"`, 5 s, dump di 1895 byte (database senza schema fino alla T9), 0 oggetti, `snapshot_id` di 64 caratteri |
 | §5 check | `"outcome":"ok"`, 9 s |
 | §6 timer | `{"comando":"timer installa","esito":"ok","versione":7}`; backup venerdì 11 alle 02:00, `check` lunedì 14 alle 03:00 (ora del server, CET); tutte le unità `success 0` |
-| §7 | da fare dopo le 05:30 dell'11 dicembre, con un nuovo token |
+| §7 journal | riga del backup dell'11 dicembre alle 02:00 (ora del server) con `"outcome":"ok"`, 5 s; pulizie di produzione e staging `ok`, saltate per schema assente |
+| §7 esito backup | `"outcome":"ok"`, avvio 2026-12-11T01:00:19Z, dump di 1895 byte, `snapshot_id` di 64 caratteri, `exit_code 0` |
+| §7 istantanee | piano invariato (10, ore 5:00 UTC, giorni vuoti); 2 istantanee automatiche, l'ultima creata il 2026-12-11 alle 05:48Z. Primo controllo alle 05:37 ora italiana, troppo presto: orario del §7 corretto |
+| §8 revoca | «HO-075: token revocato oggi», 2026-12-11 |

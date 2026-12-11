@@ -96,10 +96,10 @@
       <tr class="sub2" data-done><td>Caddy 2.11.9</td><td>Aggiornamento nel codice; 4 suite e e2e 71/71</td><td><span class="s ok">completato</span></td><td><code>41fa537</code>, DR-446</td></tr>
       <tr class="sub2" data-done><td>T6</td><td>Server, DNS e GitHub (handoff)</td><td><span class="s ok">completata</span></td><td>2026-12-05, vedi sotto</td></tr>
       <tr class="sub2" data-done><td>T7</td><td>Primo rilascio sullo staging e certificato vero</td><td><span class="s ok">completata</span></td><td>2026-12-05, run 47494404956</td></tr>
-      <tr class="sub2"><td>T8</td><td>Produzione non pubblicata, chiavi e backup</td><td><span class="s run">in corso</span></td><td>produzione rilasciata (HO-072); HO-059 eseguito; HO-061 §5–§7 eseguiti (pulizia saltata fino alla T9, DR-460); HO-075: primo backup e check ok, timer installati; verifica del giorno dopo l'11 dicembre</td></tr>
+      <tr class="sub2"><td>T8</td><td>Produzione non pubblicata, chiavi e backup</td><td><span class="s ok">completata</span></td><td>produzione rilasciata (HO-072); HO-059 eseguito; HO-061 §5–§7 eseguiti (pulizia saltata fino alla T9, DR-460); HO-075 chiuso: backup notturno dell'11 dicembre ok, nuova istantanea automatica, token revocato</td></tr>
       <tr class="sub2"><td>T9</td><td>Dati sintetici, ripristino sul server e prove</td><td><span class="s wait">in attesa</span></td><td></td></tr>
       <tr class="sub2"><td>T10</td><td>Documenti, audit e chiusura della W5</td><td><span class="s wait">in attesa</span></td><td></td></tr>
-      <tr class="sub1"><td>1F-W6</td><td>Moduli, email e privacy</td><td><span class="s run">in corso</span></td><td>decisioni DR-461…DR-467 tutte prese; T2–T6 nel commit <code>cb3796b</code> (permesso, lettura con registro, schermata «Compilazioni», notifica email, scadenze, agente versione 8); T8: documento di deploy, README e handoff HO-077/HO-078 scritti; T7 attende le decisioni D355–D357 sui testi; poi e2e e T9 sullo staging dopo la W5</td></tr>
+      <tr class="sub1"><td>1F-W6</td><td>Moduli, email e privacy</td><td><span class="s run">in corso</span></td><td>decisioni DR-461…DR-467 tutte prese; T2–T6 nel commit <code>cb3796b</code> (permesso, lettura con registro, schermata «Compilazioni», notifica email, scadenze, agente versione 8); T8: documento di deploy, README e handoff HO-077/HO-078 (<code>b7b30bc</code>); T7 scritta e rivista (avvisi nei moduli, tipo di avviso, migrazione 0015, schermata «Moduli»), commit in attesa; poi verifica a vista degli avvisi, e2e e T9 sullo staging dopo la W5</td></tr>
       <tr class="sub1"><td>1F-W7</td><td>Contenuti e prove sullo staging</td><td><span class="s wait">in attesa</span></td><td>decisione D229 prima</td></tr>
       <tr class="sub1"><td>1F-W8</td><td>Rilascio in produzione</td><td><span class="s wait">in attesa</span></td><td>decisioni D227 e D230 prima</td></tr>
       <tr class="sub1"><td>1F-W9</td><td>Audit e chiusura della 1F: il gate si chiude qui</td><td><span class="s wait">in attesa</span></td><td></td></tr>
@@ -137,7 +137,7 @@
       <tr data-done><td><a href="handoff/HO-072-rilascio-produzione-non-pubblicata-1F-W5.md">HO-072</a></td><td>Rilascio della produzione non pubblicata (T8)</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
       <tr><td><a href="handoff/HO-059-chiavi-dei-backup-1F-W5.md">HO-059</a></td><td>Sotto-account, istantanee e chiavi dei backup (T8, DR-438)</td><td><span class="s ok">eseguito</span> 2026-12-10</td></tr>
       <tr><td><a href="handoff/HO-076-account-agente-sul-server-DR-456.md">HO-076</a></td><td>Account <code>agente</code>: comando forzato, <code>sudo</code> solo per lo script (DR-456)</td><td><span class="s ok">eseguito</span> 2026-12-09</td></tr>
-      <tr><td><a href="handoff/HO-075-timer-del-backup-e-istantanee-1F-W5.md">HO-075</a></td><td>Timer del backup e istantanee, eseguito dall'agente (T8, DR-455, DR-457)</td><td><span class="s run">in corso</span> §7 l'11 dicembre</td></tr>
+      <tr><td><a href="handoff/HO-075-timer-del-backup-e-istantanee-1F-W5.md">HO-075</a></td><td>Timer del backup e istantanee, eseguito dall'agente (T8, DR-455, DR-457)</td><td><span class="s ok">chiuso</span> 2026-12-11, token revocato</td></tr>
       <tr data-done><td><a href="handoff/HO-071-chiave-di-rilascio-rifatta-1F-W5.md">HO-071</a></td><td>Chiave di rilascio rifatta con caricamento esatto</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
     </tbody>
   </table>
@@ -148,9 +148,8 @@
   <table>
     <thead><tr><th>#</th><th>Azione</th><th>Dove</th><th>Blocca</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td>Revoca il token Hetzner di oggi; dopo le 05:30 dell'11 dicembre nuovo token di sola lettura per la verifica del giorno dopo, poi revoca</td><td><a href="handoff/HO-075-timer-del-backup-e-istantanee-1F-W5.md">HO-075</a></td><td>T8</td></tr>
-      <tr><td>2</td><td>Archivio cifrato di <code>source-private/</code> e <code>.reference/</code>, elenco dei volumi, poi cancellazioni con conferma (DR-450; volumi <code>wpref</code> compresi, DR-454)</td><td><a href="handoff/HO-073-dati-reali-fuori-dallo-sviluppo-DR-450.md">HO-073</a></td><td>parere MI-06 «subito»</td></tr>
-      <tr><td>3</td><td>Decidere D355–D357 (avvisi nei moduli) e confermare il commit dei documenti della T8</td><td>chat</td><td>1F-W6 T7</td></tr>
+            <tr><td>2</td><td>Archivio cifrato di <code>source-private/</code> e <code>.reference/</code>, elenco dei volumi, poi cancellazioni con conferma (DR-450; volumi <code>wpref</code> compresi, DR-454)</td><td><a href="handoff/HO-073-dati-reali-fuori-dallo-sviluppo-DR-450.md">HO-073</a></td><td>parere MI-06 «subito»</td></tr>
+      <tr><td>3</td><td>Approvare la schermata «Moduli» con <code>site.settings.write</code> e confermare i commit di HO-075 e della T7</td><td>chat</td><td>1F-W6 T9</td></tr>
       <tr><td>4</td><td>Accordo art. 28 con Aruba e secondo fattore sulla casella (Centro); poi valori SMTP sullo staging</td><td><a href="handoff/HO-078-accordo-aruba-e-secondo-fattore-della-casella-1F-W6.md">HO-078</a>, <a href="handoff/HO-077-casella-di-posta-sul-server-1F-W6.md">HO-077</a></td><td>1F-W6 T9</td></tr>
       <tr class="muted"><td>poi</td><td>Decisioni D229 (PDF importati), D227 (sonda esterna), D230 (finestra del passaggio)</td><td>chat, quando le formulo</td><td>1F-W7, 1F-W8</td></tr>
     </tbody>

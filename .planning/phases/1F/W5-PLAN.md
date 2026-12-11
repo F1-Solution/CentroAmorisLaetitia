@@ -268,15 +268,15 @@ Dopo il secondo round (D300…D305) e la T1.
 
 - [x] Rilascio dello **stesso** candidato in `production`, non pubblicata: l'ingresso non instrada il
   suo nome fino alla W8. Stessa build già passata sullo staging (`deployment-gate`). Con **HO-072**.
-- [ ] HO-059, rivisto per DR-438 e riscritto per DR-456 e DR-457 (esegue l'agente con l'API e lo script
+- [x] HO-059, rivisto per DR-438 e riscritto per DR-456 e DR-457 (esegue l'agente con l'API e lo script
   versione 2): sotto-account, istantanee, chiavi, `known_hosts`, `init`; all'utente due copie cifrate e verbale.
-- [ ] HO-061 §5 (esiti di `db-init` e `objects-init`), §6 (firewall di `backup-out` con un'uscita
+- [x] HO-061 §5 (esiti di `db-init` e `objects-init`), §6 (firewall di `backup-out` con un'uscita
   negata provata, unità e timer), §7 (pulizia giornaliera nei due ambienti). Esegue l'agente (DR-456).
-- [ ] Account `agente` (DR-456) con **HO-076**: script `infra/deploy/agente/amoris-agente.sh`, 74 prove (due revisioni di sicurezza applicate; versione 2 per HO-059 e HO-061).
-- [ ] Unità e timer del backup (ogni giorno) e del `check` (ogni settimana, `--no-deps`), esito nel
+- [x] Account `agente` (DR-456) con **HO-076**: script `infra/deploy/agente/amoris-agente.sh`, 74 prove (due revisioni di sicurezza applicate; versione 2 per HO-059 e HO-061).
+- [x] Unità e timer del backup (ogni giorno) e del `check` (ogni settimana, `--no-deps`), esito nel
   journal: **HO-075**, eseguito dall'agente; rotazione 7/4 invariata (DR-455).
-- [ ] Istantanee della Storage Box secondo D301 e DR-452, verificate con l'API (DR-457); il sotto-account
-  del server non le vede (`istantanee confine`): **HO-075**.
+- [x] Istantanee della Storage Box secondo D301 e DR-452, verificate con l'API (DR-457); il sotto-account
+  del server non le vede (`istantanee confine`): **HO-075**. Verifica del giorno dopo riuscita il 2026-12-11.
 
 ### T9 — Dati sintetici, ripristino sul server e prove (D296)
 
