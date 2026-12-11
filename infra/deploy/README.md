@@ -564,4 +564,15 @@ L'helper `agente/amoris-askpass.sh` sta in `/opt/amoris/agente/amoris-askpass` (
 La versione 3 (DR-459) prova il confine delle istantanee così: `.zfs` assente dall'elenco della radice e `mkdir` in `/.zfs/snapshot` rifiutato. La versione 4 riconosce più risposte di rifiuto e, se una risposta è sconosciuta, riporta fase e ultima riga di `sftp`. La versione 5 accetta una radice che il server non lascia elencare e controlla anche la propria cartella. La versione 6 legge i conteggi della pulizia dal registro, dove `auth-purge` li scrive su stderr, La versione 7 (D346, DR-460) salta la pulizia con esito `ok` e `"saltata":"schema assente"` quando la tabella `sessions` non esiste ancora (prima del ripristino della T9), e in caso d'errore riporta solo un `motivo` da un elenco fisso (`permesso`, `immagine`, `connessione`, `query`, `sconosciuto`), mai testo del registro.
 Dalla versione 2 lo script prepara anche chiavi e destinazione del backup (HO-059 §5–§8), il firewall di `backup-out` e la pulizia giornaliera (HO-061 §6–§7): la password di restic nasce sul server e non si stampa mai.
 I timer del backup (`amoris-backup.timer`, ogni giorno alle 02:00, e `amoris-backup-check.timer`, il lunedì alle 03:00) li scrive il comando `timer installa`: eseguono lo stesso script da root.
+La versione 9 (DR-472) aggiunge i ripristini della T9 come comandi fissi (tutti con registro, esito solo in righe JSON, stessi codici d'uscita):
+
+| Comando | Effetto |
+|---|---|
+| `ripristino prova` | In produzione, `restore latest` dal repository di prova (insieme sintetico) con `/opt/amoris/segreti/prova.env` come terzo file d'ambiente; 78 `prova-assente` se manca. |
+| `ripristino staging` | In staging, `restore latest` dal repository vero con un file d'ambiente temporaneo (`/run/amoris-agente`, `0600`) con le sole 7 chiavi del backup lette da `production.env`; il file sparisce all'uscita. |
+| `prova imposta <sotto-account>` | Legge la password del repository di prova dall'ingresso standard (64 esadecimali), verifica che l'impronta dell'host sia quella di produzione e scrive `prova.env` e `/etc/amoris/backup-prova/known_hosts`; 78 se il sotto-account è quello di produzione o `prova.env` esiste già. |
+| `prova cancella` | Toglie `prova.env` e `/etc/amoris/backup-prova`; riesce anche se non c'erano (`"cancellato":true\|false`). |
+| `chiavi pubblica` | Stampa la sola riga della chiave pubblica del backup, da installare nel sotto-account di prova; 78 se manca o non è una sola riga `ssh-ed25519`. |
+| `riferimento <production\|staging>` | Esegue `agente/riferimento.sh` del rilascio in uso nel servizio `backup` (script sull'ingresso standard) e stampa solo le righe JSON; in staging il file temporaneo ha solo i percorsi di chiave e `known_hosts`, nessuna password; 78 `script` se il rilascio non lo contiene. |
+
 Ogni nuova versione dello script la installa `gestore` (HO-076 §8): è il modo in cui l'utente approva nuovi comandi.

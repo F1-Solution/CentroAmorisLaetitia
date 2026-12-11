@@ -18,7 +18,7 @@ HOME=/root
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export LC_ALL HOME PATH
 
-VERSIONE=8
+VERSIONE=9
 SE=/opt/amoris/agente/amoris-agente
 ASKPASS=/opt/amoris/agente/amoris-askpass
 RADICE=/opt/amoris
@@ -29,6 +29,11 @@ BLOCCO=/run/lock/amoris-agente-backup.lock
 BLOCCO_SEGRETI=/run/lock/amoris-agente-segreti.lock
 # Utente del contenitore `backup`, che deve leggere chiave e known_hosts (README §8).
 UID_BACKUP=10003
+# Repository di prova (DR-410, DR-472): destinazione e known_hosts propri, chiave del server riusata.
+PROVA_ENV=$RADICE/segreti/prova.env
+PROVA_DIR=/etc/amoris/backup-prova
+# File temporanei (0700): mai fuori da /run, cancellati all'uscita.
+TEMP_DIR=/run/amoris-agente
 # Durata massima di un comando di docker (secondi); oltre, il comando si ferma con 124.
 DURATA_MAX=10800
 
@@ -62,6 +67,13 @@ set +f
 [ $# -le 3 ] || rifiuta
 VERBO=$1
 shift
+
+# File temporaneo in uso (cancellato all'uscita), terzo file d'ambiente del compose e ingresso standard di dc.
+TMP_F=
+ENV_EXTRA=
+DC_IN=/dev/null
+trap 'rm -f "$TMP_F"' EXIT
+trap 'exit 1' HUP INT TERM
 
 json_ok() {
   printf '{"comando":"%s","esito":"ok"%s}\n' "$CMD" "${1-}"
@@ -111,19 +123,27 @@ dc() {
   shift
   ril=$(rilascio "$amb") || { printf '%s\n' "$ril"; exit 78; }
   [ -r "$RADICE/segreti/$amb.env" ] || json_ko 78 segreti
+  # Il terzo file d'ambiente prevale sui due di sempre; DC_IN è l'ingresso standard del comando.
+  [ -z "$ENV_EXTRA" ] || set -- --env-file "$ENV_EXTRA" "$@"
   timeout "$DURATA_MAX" docker compose -f "$ril/infra/deploy/compose.yml" --env-file "$RADICE/segreti/$amb.env" \
-    --env-file "$ril/rilascio.env" "$@" 2>>"$REG" </dev/null
+    --env-file "$ril/rilascio.env" "$@" 2>>"$REG" <"$DC_IN"
 }
 
-# Servizio `backup` di produzione (DR-372): stampa solo le righe JSON del servizio, il resto va nel registro.
-servizio_backup() {
+# Servizio `backup` di un ambiente (DR-372): stampa solo le righe JSON del servizio, il resto va nel registro.
+servizio_in() {
+  amb_s=$1
+  shift
   blocca
   registro
-  out=$(dc production --profile backup run --rm -T "$@")
+  out=$(dc "$amb_s" --profile backup run --rm -T "$@")
   rc=$?
   printf '%s\n' "$out" | grep '^{"' || true
   printf '%s\n' "$out" | grep -v '^{"' >>"$REG"
   return $rc
+}
+
+servizio_backup() {
+  servizio_in production "$@"
 }
 
 # Valore di una sola chiave del file dei segreti, senza leggere né stampare il resto.
@@ -163,6 +183,37 @@ destinazione() {
     case $v in /etc/amoris/*) ;; *) json_ko 78 configurazione ;; esac
     case $v in *[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789/._-]* | *..*) json_ko 78 configurazione ;; esac
   done
+}
+
+# File d'ambiente temporaneo dello staging con le sole 7 chiavi del repository vero (DR-412); i valori solo con printf.
+# Con `percorsi` solo chiave e known_hosts, che il Compose interpola: niente password per `riferimento`.
+env_staging() {
+  destinazione
+  if [ "${1-}" = percorsi ]; then
+    install -d -o root -g root -m 0700 "$TEMP_DIR" || json_ko 73 cartella
+    TMP_F=$(umask 077 && mktemp "$TEMP_DIR/staging.XXXXXX") || json_ko 73 temporaneo
+    printf 'BACKUP_SSH_KEY_PATH=%s\nBACKUP_KNOWN_HOSTS_PATH=%s\n' "$key" "$kh" >"$TMP_F" || json_ko 73 temporaneo
+    ENV_EXTRA=$TMP_F
+    return 0
+  fi
+  sp=$(segreto BACKUP_SFTP_PATH)
+  rp=$(segreto RESTIC_PASSWORD)
+  case $sp in '' | . | .. | *[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-]*) json_ko 78 configurazione ;; esac
+  case $rp in *[!0123456789abcdef]*) json_ko 78 configurazione ;; esac
+  [ ${#rp} -eq 64 ] || json_ko 78 configurazione
+  install -d -o root -g root -m 0700 "$TEMP_DIR" || json_ko 73 cartella
+  TMP_F=$(umask 077 && mktemp "$TEMP_DIR/staging.XXXXXX") || json_ko 73 temporaneo
+  {
+    printf 'RESTIC_PASSWORD=%s\n' "$rp"
+    printf 'BACKUP_SFTP_HOST=%s\n' "$host"
+    printf 'BACKUP_SFTP_PORT=%s\n' "$port"
+    printf 'BACKUP_SFTP_USER=%s\n' "$user"
+    printf 'BACKUP_SFTP_PATH=%s\n' "$sp"
+    printf 'BACKUP_SSH_KEY_PATH=%s\n' "$key"
+    printf 'BACKUP_KNOWN_HOSTS_PATH=%s\n' "$kh"
+  } >"$TMP_F" || json_ko 73 temporaneo
+  rp=
+  ENV_EXTRA=$TMP_F
 }
 
 # Un comando sftp in modalità batch con la chiave del server; l'uscita resta in $REG.sf e nel registro.
@@ -304,9 +355,109 @@ case $VERBO in
     fi
     ;;
 
+  ripristino)
+    # DR-472: `restore latest` dal repository di prova (produzione) o da quello vero (staging, DR-412).
+    [ $# -eq 1 ] || rifiuta
+    case $1 in
+      prova)
+        [ -r "$PROVA_ENV" ] || json_ko 78 prova-assente
+        ENV_EXTRA=$PROVA_ENV
+        servizio_in production restore restore latest
+        ;;
+      staging)
+        env_staging
+        servizio_in staging restore restore latest
+        ;;
+      *) rifiuta ;;
+    esac
+    ;;
+
+  riferimento)
+    # DR-472: lo script del rilascio in uso gira nel servizio `backup` e stampa solo righe JSON.
+    [ $# -eq 1 ] || rifiuta
+    ambiente "$1"
+    ril=$(rilascio "$1") || { printf '%s\n' "$ril"; exit 78; }
+    [ -f "$ril/infra/deploy/agente/riferimento.sh" ] || json_ko 78 script
+    [ "$1" != staging ] || env_staging percorsi
+    DC_IN=$ril/infra/deploy/agente/riferimento.sh
+    servizio_in "$1" --no-deps --entrypoint sh backup -s
+    ;;
+
+  prova)
+    case ${1-} in
+      imposta)
+        # DR-472: destinazione del repository di prova; l'host deve avere la stessa chiave di quello di produzione.
+        [ $# -eq 2 ] || rifiuta
+        printf '%s\n' "$2" | grep -Eqx 'u[0-9]{1,10}-sub[0-9]{1,3}' || rifiuta
+        registro
+        destinazione
+        [ -w "$SEGRETI" ] && [ "$kh" = "$CHIAVI/known_hosts" ] && [ -s "$kh" ] && [ "$key" = "$CHIAVI/ssh_key" ] ||
+          json_ko 78 configurazione
+        [ "$user" != "$2" ] || json_ko 78 stesso-sotto-account
+        blocca_segreti
+        [ ! -e "$PROVA_ENV" ] || json_ko 78 gia-impostato
+        pw=$(head -c 200 | head -n 1 | tr -d '\r')
+        case $pw in *[!0123456789abcdef]*) json_ko 78 password ;; esac
+        [ ${#pw} -eq 64 ] || json_ko 78 password
+        install -d -o root -g root -m 0700 "$TEMP_DIR" || json_ko 73 cartella
+        TMP_F=$(umask 077 && mktemp "$TEMP_DIR/keyscan.XXXXXX") || json_ko 73 temporaneo
+        nuovo=$2.your-storagebox.de
+        ssh-keyscan -p 23 -t ed25519 -- "$nuovo" >"$TMP_F" 2>>"$REG" || json_ko 1 keyscan
+        [ "$(grep -c -F "[$nuovo]:23 ssh-ed25519 " "$TMP_F")" -eq 1 ] && [ "$(wc -l <"$TMP_F")" -eq 1 ] || json_ko 1 keyscan
+        imp=$(impronta "$TMP_F")
+        [ -n "$imp" ] || json_ko 1 keyscan
+        [ "$imp" = "$(impronta "$kh")" ] || json_ko 1 impronta-diversa
+        install -d -o root -g root -m 0755 "$PROVA_DIR" &&
+          install -o "$UID_BACKUP" -g "$UID_BACKUP" -m 0444 "$TMP_F" "$PROVA_DIR/known_hosts" || json_ko 73 known_hosts
+        # prova.env nasce per ultimo e root-only: se manca, il comando si può ripetere.
+        if ! (
+          umask 077
+          {
+            printf 'BACKUP_SFTP_USER=%s\n' "$2"
+            printf 'BACKUP_SFTP_HOST=%s\n' "$nuovo"
+            printf 'BACKUP_SFTP_PORT=23\n'
+            printf 'BACKUP_SFTP_PATH=repo\n'
+            printf 'RESTIC_PASSWORD=%s\n' "$pw"
+            printf 'BACKUP_SSH_KEY_PATH=%s\n' "$CHIAVI/ssh_key"
+            printf 'BACKUP_KNOWN_HOSTS_PATH=%s\n' "$PROVA_DIR/known_hosts"
+          } >"$PROVA_ENV"
+        ); then
+          rm -f "$PROVA_ENV"
+          json_ko 73 prova
+        fi
+        pw=
+        json_ok ",\"impronta\":\"$imp\""
+        ;;
+      cancella)
+        [ $# -eq 1 ] || rifiuta
+        blocca_segreti
+        cancellato=false
+        if [ -e "$PROVA_ENV" ] || [ -e "$PROVA_DIR" ]; then cancellato=true; fi
+        rm -f "$PROVA_ENV" || json_ko 73 prova
+        rm -rf "$PROVA_DIR" || json_ko 73 prova
+        json_ok ",\"cancellato\":$cancellato"
+        ;;
+      *) rifiuta ;;
+    esac
+    ;;
+
   chiavi)
+    [ $# -eq 1 ] || rifiuta
+    if [ "$1" = pubblica ]; then
+      # DR-472: la sola riga della chiave pubblica, per installarla nel sotto-account di prova.
+      pubblica=$CHIAVI/ssh_key.pub
+      [ -r "$pubblica" ] && [ "$(wc -l <"$pubblica")" -eq 1 ] || json_ko 78 chiave-pubblica
+      riga=$(head -n 1 "$pubblica")
+      case $riga in
+        'ssh-ed25519 '*) ;;
+        *) json_ko 78 chiave-pubblica ;;
+      esac
+      case $riga in *[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=' '._@-]*) json_ko 78 chiave-pubblica ;; esac
+      printf '%s\n' "$riga"
+      exit 0
+    fi
     # HO-059 §6: chiave SSH del sotto-account, senza frase d'accesso perché il backup parte da solo.
-    [ $# -eq 1 ] && [ "$1" = prepara ] || rifiuta
+    [ "$1" = prepara ] || rifiuta
     install -d -o root -g root -m 0755 "$CHIAVI" || json_ko 73 cartella
     blocca_segreti
     stato_chiave=presente

@@ -282,6 +282,11 @@ Dopo il secondo round (D300…D305) e la T1.
 
 Se D296 = A, ogni passo che scrive sul server con la sua conferma:
 
+- [ ] Ripristini con lo script dell'agente versione 9 (D358 → DR-472) e candidato nuovo da `main`
+  con la W6 e la posta spenta (D359 → DR-473). Procedura e ordine dei passi in
+  [`docs/deploy/prova-di-ripristino-T9-1F-W5.md`](../../../docs/deploy/prova-di-ripristino-T9-1F-W5.md);
+  confronto con `infra/deploy/agente/riferimento.sh`. (2026-12-11: versione 9 scritta, prove alla CI; commit in attesa di conferma.)
+
 - [ ] In locale, dallo stack d'immagini del candidato: insieme sintetico (seme sintetico, media
   sintetici, un video da 100 MB generato); conteggi delle 20 tabelle, estensioni e impronte degli
   oggetti di riferimento nella scratchpad; backup in un repository di prova sulla Storage Box

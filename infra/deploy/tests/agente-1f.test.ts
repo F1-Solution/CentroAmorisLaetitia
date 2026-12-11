@@ -72,7 +72,7 @@ const calls = (): string[] =>
     .filter((l) => l !== '');
 const reset = (): void => {
   bash(
-    `rm -f ${FINTO}/chiamate.log ${FINTO}/rc ${FINTO}/zfs ${FINTO}/home ${FINTO}/rete ${FINTO}/radice ${FINTO}/ssh-rc ${FINTO}/fw-rc ${FINTO}/keyscan-male ${FINTO}/keyscan-due ${FINTO}/rete-radice ${FINTO}/zfs-publickey ${FINTO}/pulizia-male ${FINTO}/zfs-elenco ${FINTO}/zfs-scrivibile ${FINTO}/mkdir-msg ${FINTO}/radice-negata ${FINTO}/zfs-casa ${FINTO}/pulizia-errore ${FINTO}/schema ${FINTO}/scadenze-male ${FINTO}/scadenze-assenti; true`,
+    `rm -f ${FINTO}/chiamate.log ${FINTO}/rc ${FINTO}/zfs ${FINTO}/home ${FINTO}/rete ${FINTO}/radice ${FINTO}/ssh-rc ${FINTO}/fw-rc ${FINTO}/keyscan-male ${FINTO}/keyscan-due ${FINTO}/rete-radice ${FINTO}/zfs-publickey ${FINTO}/pulizia-male ${FINTO}/zfs-elenco ${FINTO}/zfs-scrivibile ${FINTO}/mkdir-msg ${FINTO}/radice-negata ${FINTO}/zfs-casa ${FINTO}/pulizia-errore ${FINTO}/schema ${FINTO}/scadenze-male ${FINTO}/scadenze-assenti ${FINTO}/keyscan-altra ${FINTO}/env-extra-visto ${FINTO}/env-extra-perm ${FINTO}/stdin-visto; true`,
   );
 };
 const jsonLines = (r: Result): Record<string, unknown>[] =>
@@ -86,6 +86,10 @@ const COMPOSE = `compose -f ${REL}/infra/deploy/compose.yml --env-file /opt/amor
 /** `docker` finto: registra, stampa rumore su entrambi i canali e una riga JSON come il servizio vero. */
 const FAKE_DOCKER = `#!/bin/sh
 echo "docker $*" >> ${FINTO}/chiamate.log
+for a; do
+  case "$a" in /run/amoris-agente/*) cat "$a" > ${FINTO}/env-extra-visto; stat -c %a "$a" > ${FINTO}/env-extra-perm ;; esac
+done
+case "$*" in *"--entrypoint sh"*) cat > ${FINTO}/stdin-visto ;; esac
 case "$*" in
   *" ps "*) echo "db running healthy"; echo "api running healthy" ;;
   *to_regclass*) cat ${FINTO}/schema 2>/dev/null || echo t ;;
@@ -165,6 +169,7 @@ exit 1
 const FAKE_KEYSCAN = `#!/bin/sh
 echo "ssh-keyscan $*" >> ${FINTO}/chiamate.log
 [ -e ${FINTO}/keyscan-male ] && { echo "box ssh-rsa AAAA"; exit 0; }
+[ -e ${FINTO}/keyscan-altra ] && { for a; do host=$a; done; printf '[%s]:23 %s\\n' "$host" "$(cut -d' ' -f1,2 ${FINTO}/altrachiave.pub)"; exit 0; }
 [ -e ${FINTO}/keyscan-due ] && { for a; do host=$a; done; k=$(cut -d' ' -f1,2 ${FINTO}/hostkey.pub); printf '[%s]:23 %s\n[%s]:23 %s\n' "$host" "$k" "$host" "$k"; exit 0; }
 for a; do host=$a; done
 printf '[%s]:23 %s\\n' "$host" "$(cut -d' ' -f1,2 ${FINTO}/hostkey.pub)"
@@ -214,6 +219,7 @@ touch ${REL}/infra/deploy/compose.yml ${REL}/rilascio.env
 ln -s ${HASH} /opt/amoris/rilasci/production/corrente
 mkdir -p ${REL}/infra/deploy/firewall /etc/amoris
 ssh-keygen -q -t ed25519 -N '' -f ${FINTO}/hostkey
+ssh-keygen -q -t ed25519 -N '' -f ${FINTO}/altrachiave
 chmod 700 /opt/amoris/segreti`);
   expect(pre.status, pre.stderr).toBe(0);
   put(SE, readFileSync(scriptPath, 'utf8'), '755');
@@ -303,6 +309,16 @@ describe('comandi rifiutati', () => {
     'firewall installa produzione',
     'firewall spegni production',
     'pulizia esegui tutto',
+    'ripristino produzione',
+    'ripristino prova extra',
+    'ripristino',
+    'prova imposta root',
+    'prova imposta u1-sub1 extra',
+    'prova mostra',
+    'prova cancella tutto',
+    'riferimento development',
+    'riferimento',
+    'chiavi pubblica extra',
   ];
   it.each(rejected.map((c) => [String(c), c]))(
     '«%s» esce con 64 senza toccare nulla',
@@ -325,7 +341,7 @@ describe('comandi consentiti', () => {
   it('versione', () => {
     const r = agente('versione');
     expect(r.status, r.stderr).toBe(0);
-    expect(jsonLines(r)).toEqual([{ comando: 'versione', versione: 8 }]);
+    expect(jsonLines(r)).toEqual([{ comando: 'versione', versione: 9 }]);
   });
 
   it('stato usa la cartella reale del rilascio, non «corrente», e stampa servizi e salute', () => {
@@ -388,7 +404,7 @@ describe('comandi consentiti', () => {
     bash('touch /etc/systemd/system/amoris-backup-out-production.service');
     const r = agente('timer installa');
     expect(r.status, r.stderr).toBe(0);
-    expect(jsonLines(r)).toEqual([{ comando: 'timer installa', esito: 'ok', versione: 8 }]);
+    expect(jsonLines(r)).toEqual([{ comando: 'timer installa', esito: 'ok', versione: 9 }]);
     const units = bash(
       'cd /etc/systemd/system && cat amoris-backup.service amoris-backup.timer amoris-backup-check.service amoris-backup-check.timer',
     );
@@ -998,6 +1014,319 @@ describe('scadenze della versione 8 (DR-461, DR-465)', () => {
     expect(r.status).toBe(1);
     expect(r.stdout).not.toContain(SECRET);
     expect(jsonLines(r)[0]).toMatchObject({ passo: 'conteggi' });
+  });
+});
+
+describe('versione 9: ripristini, repository di prova e riferimento (DR-472)', () => {
+  const HEXPW = randomBytes(32).toString('hex');
+  const PROVA_PW = randomBytes(32).toString('hex');
+  const PROD_ENV = `${SECRETS.replace(`RESTIC_PASSWORD=${SECRET}`, `RESTIC_PASSWORD=${HEXPW}`)}BACKUP_SFTP_PATH=repo\n`;
+  const HASH_STG = 'decade'.repeat(6) + 'abcd';
+  const REL_STG = `/opt/amoris/rilasci/staging/${HASH_STG}`;
+  const KEYS = '/etc/amoris/backup-chiavi';
+  const PROVA_ENV = '/opt/amoris/segreti/prova.env';
+  const SCRIPT_RIF = '#!/bin/sh\necho finto-riferimento\n';
+  const SUB = 'u000000-sub9';
+  const STAGING_CALL = new RegExp(
+    `^docker compose -f ${REL_STG}/infra/deploy/compose\\.yml --env-file /opt/amoris/segreti/staging\\.env --env-file ${REL_STG}/rilascio\\.env --env-file /run/amoris-agente/staging\\.[A-Za-z0-9]{6} --profile backup run --rm -T (.*)$`,
+  );
+  const STAGING_KEYS = [
+    'RESTIC_PASSWORD',
+    'BACKUP_SFTP_HOST',
+    'BACKUP_SFTP_PORT',
+    'BACKUP_SFTP_USER',
+    'BACKUP_SFTP_PATH',
+    'BACKUP_SSH_KEY_PATH',
+    'BACKUP_KNOWN_HOSTS_PATH',
+  ];
+
+  const pulisciProva = (): void => {
+    bash(`rm -rf /etc/amoris/backup-prova ${PROVA_ENV}`);
+  };
+  const registri = (): string => bash('cat /opt/amoris/agente/registri/* 2>/dev/null').stdout;
+  const tempVuota = (): string => bash('ls /run/amoris-agente 2>/dev/null | wc -l').stdout.trim();
+
+  beforeAll(() => {
+    const pre = bash(`set -e
+mkdir -p ${KEYS} ${REL}/infra/deploy/agente ${REL_STG}/infra/deploy/agente
+for f in known_hosts ssh_key.pub; do [ -e ${KEYS}/$f ] && cp -p ${KEYS}/$f ${FINTO}/v9-$f || true; done
+printf '[box.esempio.invalid]:23 %s\\n' "$(cut -d' ' -f1,2 ${FINTO}/hostkey.pub)" > ${KEYS}/known_hosts
+touch ${REL_STG}/infra/deploy/compose.yml ${REL_STG}/rilascio.env
+ln -sfn ${HASH_STG} /opt/amoris/rilasci/staging/corrente`);
+    expect(pre.status, pre.stderr).toBe(0);
+    put('/opt/amoris/segreti/staging.env', 'AMORIS_ENV=staging\n', '600');
+    put('/opt/amoris/segreti/production.env', PROD_ENV, '600');
+    put(`${REL}/infra/deploy/agente/riferimento.sh`, SCRIPT_RIF, '644');
+    put(`${REL_STG}/infra/deploy/agente/riferimento.sh`, SCRIPT_RIF, '644');
+  });
+
+  afterAll(() => {
+    pulisciProva();
+    bash(
+      `rm -rf /opt/amoris/rilasci/staging/corrente /opt/amoris/rilasci/staging/${HASH_STG} /opt/amoris/segreti/staging.env ${REL}/infra/deploy/agente`,
+    );
+    bash(
+      `for f in known_hosts ssh_key.pub; do if [ -e ${FINTO}/v9-$f ]; then mv -f ${FINTO}/v9-$f ${KEYS}/$f; else rm -f ${KEYS}/$f; fi; done`,
+    );
+    put('/opt/amoris/segreti/production.env', SECRETS, '600');
+  });
+
+  it('ripristino prova usa il terzo file d’ambiente e restore latest, e stampa solo la riga JSON', () => {
+    reset();
+    put(PROVA_ENV, 'BACKUP_SFTP_USER=x\n', '600');
+    const r = agente('ripristino prova');
+    pulisciProva();
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout.trim().split('\n')).toEqual(['{"command":"latest","outcome":"ok"}']);
+    expect(r.stdout + r.stderr).not.toContain(NOISE);
+    expect(calls()).toEqual([
+      `docker ${COMPOSE} --env-file ${PROVA_ENV} --profile backup run --rm -T restore restore latest`,
+    ]);
+    expect(registri()).toContain(`${NOISE}-stdout`);
+  });
+
+  it('ripristino prova senza prova.env esce con 78 senza toccare docker', () => {
+    reset();
+    pulisciProva();
+    const r = agente('ripristino prova');
+    expect(r.status).toBe(78);
+    expect(jsonLines(r)[0]).toMatchObject({ passo: 'prova-assente' });
+    expect(calls()).toEqual([]);
+  });
+
+  it('il codice d’uscita del ripristino arriva al PC e il blocco comune lo ferma con 75', () => {
+    reset();
+    put(PROVA_ENV, 'BACKUP_SFTP_USER=x\n', '600');
+    bash(`echo 12 > ${FINTO}/rc`);
+    expect(agente('ripristino prova').status).toBe(12);
+    reset();
+    docker(['exec', '-d', NAME, 'flock', '/run/lock/amoris-agente-backup.lock', 'sleep', '5']);
+    bash('sleep 1');
+    const r = agente('ripristino prova');
+    pulisciProva();
+    expect(r.status).toBe(75);
+    expect(calls()).toEqual([]);
+    bash('sleep 5');
+  }, 30_000);
+
+  it('ripristino staging scrive un file temporaneo con le sole 7 chiavi, 0600, e lo cancella', () => {
+    reset();
+    const r = agente('ripristino staging');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    const c = calls();
+    expect(c).toHaveLength(1);
+    expect(STAGING_CALL.exec(c[0] ?? '')?.[1]).toBe('restore restore latest');
+    const visto = bash(`cat ${FINTO}/env-extra-visto`).stdout.trim().split('\n');
+    expect(visto.map((l) => l.split('=')[0])).toEqual(STAGING_KEYS);
+    expect(visto).toContain(`RESTIC_PASSWORD=${HEXPW}`);
+    expect(visto).toContain('BACKUP_SFTP_HOST=box.esempio.invalid');
+    expect(visto).toContain('BACKUP_SFTP_PORT=23');
+    expect(visto).toContain('BACKUP_SFTP_USER=sotto-prova');
+    expect(visto).toContain('BACKUP_SFTP_PATH=repo');
+    expect(visto).toContain(`BACKUP_SSH_KEY_PATH=${KEYS}/ssh_key`);
+    expect(visto).toContain(`BACKUP_KNOWN_HOSTS_PATH=${KEYS}/known_hosts`);
+    expect(bash(`cat ${FINTO}/env-extra-perm`).stdout.trim()).toBe('600');
+    expect(bash('stat -c %a /run/amoris-agente').stdout.trim()).toBe('700');
+    expect(tempVuota()).toBe('0');
+    // Nessun valore segreto negli argomenti di docker, nell'uscita o nel registro.
+    expect(c.join('\n')).not.toContain(HEXPW);
+    expect(r.stdout + r.stderr).not.toContain(HEXPW);
+    expect(registri()).not.toContain(HEXPW);
+    expect(outputs.join('\n')).not.toContain(HEXPW);
+  });
+
+  it('ripristino staging rifiuta password o percorso non validi e non lascia file', () => {
+    for (const line of [
+      'RESTIC_PASSWORD=abc',
+      `RESTIC_PASSWORD=${HEXPW.toUpperCase()}`,
+      `RESTIC_PASSWORD=${HEXPW}0`,
+      'BACKUP_SFTP_PATH=../repo',
+      'BACKUP_SFTP_PATH=a b',
+      'BACKUP_SFTP_PATH=',
+      'BACKUP_SFTP_USER=-oProxyCommand=id',
+    ]) {
+      reset();
+      put('/opt/amoris/segreti/production.env', `${PROD_ENV}${line}\n`, '600');
+      const r = agente('ripristino staging');
+      expect(r.status, line).toBe(78);
+      expect(calls(), line).toEqual([]);
+      expect(tempVuota(), line).toBe('0');
+    }
+    put('/opt/amoris/segreti/production.env', PROD_ENV, '600');
+  });
+
+  it('prova imposta scrive known_hosts e prova.env con i permessi giusti e stampa solo l’impronta', () => {
+    reset();
+    pulisciProva();
+    const r = agenteIn(`prova imposta ${SUB}`, `${PROVA_PW}\r\n`);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    const j = jsonLines(r);
+    expect(j).toEqual([
+      { comando: `prova imposta ${SUB}`, esito: 'ok', impronta: expect.stringMatching(/^SHA256:/) },
+    ]);
+    const atteso = bash(`ssh-keygen -lf ${FINTO}/hostkey.pub | cut -d' ' -f2`).stdout.trim();
+    expect(j[0]?.impronta).toBe(atteso);
+    expect(calls()).toEqual([`ssh-keyscan -p 23 -t ed25519 -- ${SUB}.your-storagebox.de`]);
+    expect(bash(`cat ${PROVA_ENV}`).stdout.trim().split('\n')).toEqual([
+      `BACKUP_SFTP_USER=${SUB}`,
+      `BACKUP_SFTP_HOST=${SUB}.your-storagebox.de`,
+      'BACKUP_SFTP_PORT=23',
+      'BACKUP_SFTP_PATH=repo',
+      `RESTIC_PASSWORD=${PROVA_PW}`,
+      `BACKUP_SSH_KEY_PATH=${KEYS}/ssh_key`,
+      'BACKUP_KNOWN_HOSTS_PATH=/etc/amoris/backup-prova/known_hosts',
+    ]);
+    expect(bash(`stat -c "%U:%G %a" ${PROVA_ENV}`).stdout.trim()).toBe('root:root 600');
+    expect(bash('stat -c "%U %a" /etc/amoris/backup-prova').stdout.trim()).toBe('root 755');
+    expect(bash('stat -c "%u %a" /etc/amoris/backup-prova/known_hosts').stdout.trim()).toBe(
+      '10003 444',
+    );
+    expect(bash('cat /etc/amoris/backup-prova/known_hosts').stdout).toMatch(
+      new RegExp(`^\\[${SUB}\\.your-storagebox\\.de\\]:23 ssh-ed25519 \\S+\\n$`),
+    );
+    expect(tempVuota()).toBe('0');
+    expect(calls().join('\n')).not.toContain(PROVA_PW);
+    expect(r.stdout + r.stderr).not.toContain(PROVA_PW);
+    expect(registri()).not.toContain(PROVA_PW);
+    expect(outputs.join('\n')).not.toContain(PROVA_PW);
+    // Con prova.env già presente non si cambia nulla: prima si toglie con «prova cancella».
+    reset();
+    const again = agenteIn(`prova imposta u000000-sub8`, `${PROVA_PW}\n`);
+    expect(again.status).toBe(78);
+    expect(jsonLines(again)[0]).toMatchObject({ passo: 'gia-impostato' });
+    expect(calls()).toEqual([]);
+    expect(bash(`grep -c ${SUB} ${PROVA_ENV}`).stdout.trim()).toBe('2');
+  });
+
+  it('prova cancella toglie prova.env e la cartella, e riesce anche se non c’erano', () => {
+    reset();
+    const r = agente('prova cancella');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(jsonLines(r)).toEqual([{ comando: 'prova cancella', esito: 'ok', cancellato: true }]);
+    expect(bash(`test -e ${PROVA_ENV} || test -e /etc/amoris/backup-prova`).status).not.toBe(0);
+    expect(jsonLines(agente('prova cancella'))).toEqual([
+      { comando: 'prova cancella', esito: 'ok', cancellato: false },
+    ]);
+    expect(calls()).toEqual([]);
+  });
+
+  it('prova imposta rifiuta il sotto-account di produzione, senza toccare nulla', () => {
+    reset();
+    pulisciProva();
+    put('/opt/amoris/segreti/production.env', PROD_ENV.replace('sotto-prova', SUB), '600');
+    const r = agenteIn(`prova imposta ${SUB}`, `${PROVA_PW}\n`);
+    put('/opt/amoris/segreti/production.env', PROD_ENV, '600');
+    expect(r.status).toBe(78);
+    expect(jsonLines(r)[0]).toMatchObject({ passo: 'stesso-sotto-account' });
+    expect(calls()).toEqual([]);
+    expect(bash(`test -e ${PROVA_ENV}`).status).not.toBe(0);
+  });
+
+  it.each([
+    ['vuota', ''],
+    ['corta', 'abc123\n'],
+    ['maiuscole', `${PROVA_PW.toUpperCase()}\n`],
+    ['65 cifre', `${PROVA_PW}0\n`],
+    ['non esadecimale', `${'g'.repeat(64)}\n`],
+  ])('prova imposta rifiuta una password %s con 78', (_label, input) => {
+    reset();
+    pulisciProva();
+    const r = agenteIn(`prova imposta ${SUB}`, input);
+    expect(r.status).toBe(78);
+    expect(jsonLines(r)[0]).toMatchObject({ passo: 'password' });
+    expect(calls()).toEqual([]);
+    expect(bash(`test -e ${PROVA_ENV} || test -e /etc/amoris/backup-prova`).status).not.toBe(0);
+  });
+
+  it('prova imposta con un host dall’impronta diversa esce con 1 e non scrive nulla', () => {
+    reset();
+    pulisciProva();
+    bash(`touch ${FINTO}/keyscan-altra`);
+    const r = agenteIn(`prova imposta ${SUB}`, `${PROVA_PW}\n`);
+    expect(r.status).toBe(1);
+    expect(jsonLines(r)[0]).toMatchObject({ esito: 'errore', passo: 'impronta-diversa' });
+    expect(bash(`test -e ${PROVA_ENV} || test -e /etc/amoris/backup-prova`).status).not.toBe(0);
+    expect(tempVuota()).toBe('0');
+    expect(r.stdout + r.stderr).not.toContain(PROVA_PW);
+  });
+
+  it('prova imposta rifiuta una risposta di ssh-keyscan inattesa', () => {
+    reset();
+    pulisciProva();
+    bash(`touch ${FINTO}/keyscan-male`);
+    const r = agenteIn(`prova imposta ${SUB}`, `${PROVA_PW}\n`);
+    expect(r.status).toBe(1);
+    expect(jsonLines(r)[0]).toMatchObject({ passo: 'keyscan' });
+    expect(bash(`test -e ${PROVA_ENV}`).status).not.toBe(0);
+  });
+
+  it('chiavi pubblica stampa la sola riga della chiave pubblica', () => {
+    reset();
+    const riga = `${bash(`cut -d' ' -f1,2 ${FINTO}/hostkey.pub`).stdout.trim()} amoris-backup`;
+    put(`${KEYS}/ssh_key.pub`, `${riga}\n`, '444');
+    const r = agente('chiavi pubblica');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toBe(`${riga}\n`);
+    expect(calls()).toEqual([]);
+  });
+
+  it.each([
+    ['due righe', 'ssh-ed25519 AAAA uno\nssh-ed25519 BBBB due\n'],
+    ['un altro tipo', 'ssh-rsa AAAA amoris-backup\n'],
+    ['caratteri strani', 'ssh-ed25519 AAAA $(id)\n'],
+    ['vuota', ''],
+  ])('chiavi pubblica con una chiave non valida (%s) esce con 78', (_label, content) => {
+    reset();
+    put(`${KEYS}/ssh_key.pub`, content, '444');
+    const r = agente('chiavi pubblica');
+    expect(r.status).toBe(78);
+    expect(jsonLines(r)[0]).toMatchObject({ passo: 'chiave-pubblica' });
+  });
+
+  it('chiavi pubblica senza il file esce con 78', () => {
+    reset();
+    bash(`rm -f ${KEYS}/ssh_key.pub`);
+    expect(agente('chiavi pubblica').status).toBe(78);
+  });
+
+  it('riferimento production esegue lo script del rilascio in uso dall’ingresso standard', () => {
+    reset();
+    const r = agente('riferimento production');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout.trim().split('\n')).toEqual(['{"command":"-s","outcome":"ok"}']);
+    expect(calls()).toEqual([
+      `docker ${COMPOSE} --profile backup run --rm -T --no-deps --entrypoint sh backup -s`,
+    ]);
+    expect(bash(`cat ${FINTO}/stdin-visto`).stdout).toBe(SCRIPT_RIF);
+  });
+
+  it('riferimento staging usa lo script dello staging e un file temporaneo con i soli percorsi, poi lo cancella', () => {
+    reset();
+    const r = agente('riferimento staging');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    const c = calls();
+    expect(c).toHaveLength(1);
+    expect(STAGING_CALL.exec(c[0] ?? '')?.[1]).toBe('--no-deps --entrypoint sh backup -s');
+    expect(bash(`cat ${FINTO}/stdin-visto`).stdout).toBe(SCRIPT_RIF);
+    // Il confronto non usa il repository: nel file solo chiave e known_hosts, nessuna password.
+    expect(bash(`cat ${FINTO}/env-extra-visto`).stdout.trim().split('\n')).toEqual([
+      `BACKUP_SSH_KEY_PATH=${KEYS}/ssh_key`,
+      `BACKUP_KNOWN_HOSTS_PATH=${KEYS}/known_hosts`,
+    ]);
+    expect(bash(`cat ${FINTO}/env-extra-perm`).stdout.trim()).toBe('600');
+    expect(tempVuota()).toBe('0');
+    expect(c.join('\n') + r.stdout + r.stderr).not.toContain(HEXPW);
+  });
+
+  it('riferimento senza lo script nel rilascio esce con 78', () => {
+    reset();
+    const script = `${REL}/infra/deploy/agente/riferimento.sh`;
+    bash(`mv ${script} ${FINTO}/rif.salvato`);
+    const r = agente('riferimento production');
+    bash(`mv ${FINTO}/rif.salvato ${script}`);
+    expect(r.status).toBe(78);
+    expect(jsonLines(r)[0]).toMatchObject({ passo: 'script' });
+    expect(calls()).toEqual([]);
   });
 });
 

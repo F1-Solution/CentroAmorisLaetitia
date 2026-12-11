@@ -80,11 +80,11 @@ Convenzione: `HO-<numero>-<argomento>.md`.
 | HO-070 | [Primo rilascio sullo staging e certificato vero](HO-070-primo-rilascio-staging-1F-W5.md) | 1F | ✅ **eseguito** 2026-12-05 — staging con il candidato `41fa537`, servizi healthy, certificato vero di Let's Encrypt |
 | HO-071 | [Chiave di rilascio rifatta con caricamento esatto](HO-071-chiave-di-rilascio-rifatta-1F-W5.md) | 1F | ✅ **eseguito** 2026-12-05 — impronte uguali, segreto caricato con `cmd`; rilascio ripetuto verde |
 | HO-072 | [Rilascio della produzione non pubblicata](HO-072-rilascio-produzione-non-pubblicata-1F-W5.md) | 1F | ✅ eseguito il 2026-12-05: run 47525344694 verde, 7 servizi healthy, nome della produzione vuoto, disponibili 6566 MB su 7941 |
-| HO-073 | [Dati reali fuori dallo sviluppo, parte 1: isolamento](HO-073-dati-reali-fuori-dallo-sviluppo-DR-450.md) | 1F | ⏳ **da eseguire** dal 2026-12-06 — archivio cifrato di `source-private/` e `.reference/`, elenco dei volumi, cancellazioni con conferma puntuale (DR-450) |
+| HO-073 | [Dati reali fuori dallo sviluppo, parte 1: isolamento](HO-073-dati-reali-fuori-dallo-sviluppo-DR-450.md) | 1F | 🔄 **§2–§7.3 eseguiti** il 2026-12-11 — archivio cifrato controllato, cartelle e 40 volumi cancellati, restano 11 volumi di altri progetti; resta il §7.4 (DR-450) |
 | HO-075 | [Timer del backup, rotazione e istantanee](HO-075-timer-del-backup-e-istantanee-1F-W5.md) | 1F | ✅ **chiuso** 2026-12-10/11 — istantanee ok, primo backup e `check` ok, timer installati, backup notturno dell'11 ok e nuova istantanea automatica; token revocato il 2026-12-11 — esegue l'agente (DR-456); rotazione 7/4 (DR-455); token di sola lettura (DR-457) |
 | HO-076 | [Account `agente` sul server](HO-076-account-agente-sul-server-DR-456.md) | 1F | ✅ **eseguito** il 2026-12-09 — account `agente` attivo, script versione 2 e helper installati; `sudo -l` limitato allo script; comando rifiutato con codice 64 (DR-456) |
-| HO-077 | [Casella di posta delle notifiche sul server](HO-077-casella-di-posta-sul-server-1F-W6.md) | 1F | ⏳ prima della T9 della W6 — valori SMTP nello staging, invio spento (DR-301, DR-463) |
-| HO-078 | [Accordo con Aruba e secondo fattore sulla casella](HO-078-accordo-aruba-e-secondo-fattore-della-casella-1F-W6.md) | 1F | ⏳ al Centro, prima della T9 della W6 — parere MI-06 7c e 12 |
+| HO-077 | [Casella di posta delle notifiche sul server](HO-077-casella-di-posta-sul-server-1F-W6.md) | 1F | ✅ **eseguito** il 2026-12-11 — valori SMTP nello staging, controllo 8, invio spento (DR-301, DR-463) |
+| HO-078 | [Accordo con Aruba e secondo fattore sulla casella](HO-078-accordo-aruba-e-secondo-fattore-della-casella-1F-W6.md) | 1F | ✅ **eseguito**, segnalato il 2026-12-11 — accordo art. 28 verificato l’11-12-2026, secondo fattore attivo — parere MI-06 7c e 12 |
 
 ## Chiuse nel Round 3 del 2026-09-14
 

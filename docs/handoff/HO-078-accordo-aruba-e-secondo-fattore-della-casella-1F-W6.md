@@ -1,6 +1,6 @@
 # HO-078 — Accordo con Aruba e secondo fattore sulla casella (Fase 1F, W6)
 
-**Stato:** ⏳ da fare dal Centro prima della T9 della W6 (prima di accendere la posta).
+**Stato:** ✅ **eseguito**, segnalato il 2026-12-11 — accordo art. 28 verificato l’11-12-2026, secondo fattore attivo sulla casella.
 
 **Scopo:** chiudere due punti del parere MI-06 sulla notifica email:
 
@@ -51,4 +51,5 @@ HO-078: accordo art. 28 con Aruba verificato il <data>; secondo fattore attivo s
 
 ## 6. Esito
 
-Da compilare.
+Segnalato il 2026-12-11: accordo art. 28 con Aruba verificato, secondo fattore attivo sulla casella.
+La data della verifica dell'accordo, comunicata a parte lo stesso giorno, è l'**11-12-2026**.

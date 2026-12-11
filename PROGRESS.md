@@ -580,3 +580,6 @@ PHASE:1F WAVE:1F-W4 STATUS:complete TS:2026-11-09T09:43:27Z
 <!-- 1F-W6 T7 scritta (avvisi A.2/A.4, tipo di avviso, migrazione 0015, schermata Moduli), revisione senza CRITICAL/HIGH, due correzioni; commit in attesa di conferma. 2026-12-11T06:33:09Z -->
 <!-- 1F-W5 T8: token di HO-075 revocato dal proprietario il 2026-12-11; HO-075 chiuso. 2026-12-11T07:26:52Z -->
 <!-- 1F-W6 T7: DR-471 (schermata Moduli con site.settings.write) registrata; commit della T7. 2026-12-11T07:27:06Z -->
+<!-- 1F-W5 T9: D358 A (DR-472), D359 A (DR-473) registrate; HO-073 parte 1, HO-077 e HO-078 registrati; procedura della T9 e riferimento.sh scritti; script versione 9 in scrittura. 2026-12-11T14:41:26Z -->
+<!-- 1F-W5 T9: script dell'agente versione 9 scritto (6 comandi, prove alla CI), revisione con una correzione (riferimento staging senza password); commit in attesa di conferma. 2026-12-11T14:48:25Z -->
+<!-- 1F-W5 T9: DR-474 (password di prova note all'agente); HO-078 data 11-12-2026; HO-073 §7 eseguito dall'utente, verificati 11 volumi e cartelle assenti; resta §7.4. 2026-12-11T16:14:47Z -->

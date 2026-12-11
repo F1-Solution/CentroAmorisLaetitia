@@ -1,6 +1,6 @@
 # HO-077 — Casella di posta delle notifiche sul server (Fase 1F, W6)
 
-**Stato:** ⏳ da eseguire prima della T9 della W6, dopo HO-078 e dopo la chiusura della W5.
+**Stato:** ✅ **eseguito** il 2026-12-11 — righe della posta nello staging, controllo `8`, invio spento.
 
 **Scopo:** scrivere nel file dei segreti dello **staging** i valori della casella Aruba che invia
 la notifica «Nuova compilazione ricevuta» (DR-301, DR-463). L'invio resta **spento**: si accende
@@ -76,4 +76,6 @@ HO-077: righe della posta scritte nello staging, controllo 8, invio spento.
 
 ## 7. Esito
 
-Da compilare.
+2026-12-11, segnalato dal proprietario: righe della posta scritte in `staging.env`, controllo del §4
+`8`, `MAIL_ENABLED=false`. Nessun valore è passato all'agente. La posta si accende solo nella T9 della
+W6, con il candidato di DR-473.
