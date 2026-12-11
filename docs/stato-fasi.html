@@ -97,7 +97,7 @@
       <tr class="sub2" data-done><td>T6</td><td>Server, DNS e GitHub (handoff)</td><td><span class="s ok">completata</span></td><td>2026-12-05, vedi sotto</td></tr>
       <tr class="sub2" data-done><td>T7</td><td>Primo rilascio sullo staging e certificato vero</td><td><span class="s ok">completata</span></td><td>2026-12-05, run 47494404956</td></tr>
       <tr class="sub2"><td>T8</td><td>Produzione non pubblicata, chiavi e backup</td><td><span class="s ok">completata</span></td><td>produzione rilasciata (HO-072); HO-059 eseguito; HO-061 §5–§7 eseguiti (pulizia saltata fino alla T9, DR-460); HO-075 chiuso: backup notturno dell'11 dicembre ok, nuova istantanea automatica, token revocato</td></tr>
-      <tr class="sub2"><td>T9</td><td>Dati sintetici, ripristino sul server e prove</td><td><span class="s run">in corso</span></td><td>D358 A (DR-472) e D359 A (DR-473); procedura <code>prova-di-ripristino-T9-1F-W5.md</code> e <code>riferimento.sh</code>; script dell’agente versione 9 scritto (prove alla CI), commit in attesa di conferma</td></tr>
+      <tr class="sub2"><td>T9</td><td>Dati sintetici, ripristino sul server e prove</td><td><span class="s run">in corso</span></td><td>D358 A (DR-472) e D359 A (DR-473); procedura <code>prova-di-ripristino-T9-1F-W5.md</code> e <code>riferimento.sh</code>; script dell’agente versione 9 e DR-474 (password di prova note all’agente) nel commit <code>0850225</code>, CI verde (prove dell’agente e shellcheck comprese); prossimi: passo 1 in locale (insieme sintetico e riferimento), HO-079 (rilascio del candidato e installazione della v9) e HO-080 (token per il sotto-account di prova)</td></tr>
       <tr class="sub2"><td>T10</td><td>Documenti, audit e chiusura della W5</td><td><span class="s wait">in attesa</span></td><td></td></tr>
       <tr class="sub1"><td>1F-W6</td><td>Moduli, email e privacy</td><td><span class="s run">in corso</span></td><td>decisioni DR-461…DR-467 tutte prese; T2–T6 nel commit <code>cb3796b</code> (permesso, lettura con registro, schermata «Compilazioni», notifica email, scadenze, agente versione 8); T8: documento di deploy, README e handoff HO-077/HO-078 (<code>b7b30bc</code>); T7 nel commit (avvisi nei moduli, tipo di avviso, migrazione 0015, schermata «Moduli», DR-471); poi verifica a vista degli avvisi, e2e e T9 sullo staging dopo la W5</td></tr>
       <tr class="sub1"><td>1F-W7</td><td>Contenuti e prove sullo staging</td><td><span class="s wait">in attesa</span></td><td>decisione D229 prima</td></tr>
@@ -138,6 +138,7 @@
       <tr><td><a href="handoff/HO-059-chiavi-dei-backup-1F-W5.md">HO-059</a></td><td>Sotto-account, istantanee e chiavi dei backup (T8, DR-438)</td><td><span class="s ok">eseguito</span> 2026-12-10</td></tr>
       <tr><td><a href="handoff/HO-076-account-agente-sul-server-DR-456.md">HO-076</a></td><td>Account <code>agente</code>: comando forzato, <code>sudo</code> solo per lo script (DR-456)</td><td><span class="s ok">eseguito</span> 2026-12-09</td></tr>
       <tr><td><a href="handoff/HO-075-timer-del-backup-e-istantanee-1F-W5.md">HO-075</a></td><td>Timer del backup e istantanee, eseguito dall'agente (T8, DR-455, DR-457)</td><td><span class="s ok">chiuso</span> 2026-12-11, token revocato</td></tr>
+      <tr><td><a href="handoff/HO-073-dati-reali-fuori-dallo-sviluppo-DR-450.md">HO-073</a></td><td>Dati reali fuori dallo sviluppo: archivio cifrato e cancellazioni (DR-450)</td><td><span class="s ok">chiuso</span> 2026-12-11, restano 11 volumi di altri progetti</td></tr>
       <tr data-done><td><a href="handoff/HO-071-chiave-di-rilascio-rifatta-1F-W5.md">HO-071</a></td><td>Chiave di rilascio rifatta con caricamento esatto</td><td><span class="s ok">eseguito</span> 2026-12-05</td></tr>
     </tbody>
   </table>
@@ -148,9 +149,9 @@
   <table>
     <thead><tr><th>#</th><th>Azione</th><th>Dove</th><th>Blocca</th></tr></thead>
     <tbody>
-            <tr><td>2</td><td>Archivio cifrato di <code>source-private/</code> e <code>.reference/</code>, elenco dei volumi, cancellazioni eseguite l’11-12 (cartelle, 2 volumi <code>amoris-dev</code>, 38 anonimi); resta lo spazio libero con <code>cipher /w</code> o la conferma di BitLocker (DR-450)</td><td><a href="handoff/HO-073-dati-reali-fuori-dallo-sviluppo-DR-450.md">HO-073</a></td><td>parere MI-06 «subito»</td></tr>
       <tr><td>3</td><td>Verifica a vista degli avvisi nei moduli (rapporto di parità §16.1); il Centro aggiorna l'informativa nel CMS (A.1)</td><td>staging, CMS</td><td>1F-W6 T9</td></tr>
-      <tr><td>4</td><td><s>Data della verifica dell’accordo art. 28</s>: 11-12-2026, HO-077 e HO-078 chiusi</td><td><a href="handoff/HO-078-accordo-aruba-e-secondo-fattore-della-casella-1F-W6.md">HO-078</a>, <a href="handoff/HO-077-casella-di-posta-sul-server-1F-W6.md">HO-077</a></td><td>1F-W6 T9</td></tr>
+      <tr><td>4</td><td>Rilascio del candidato sullo staging e sulla produzione e installazione dello script versione 9 (DR-473)</td><td>HO-079, da scrivere</td><td>1F-W5 T9, 1F-W6 T9</td></tr>
+      <tr><td>5</td><td>Token Hetzner temporaneo in scrittura per creare e poi cancellare il sotto-account di prova (DR-457, DR-474)</td><td>HO-080, da scrivere</td><td>1F-W5 T9</td></tr>
       <tr class="muted"><td>poi</td><td>Decisioni D229 (PDF importati), D227 (sonda esterna), D230 (finestra del passaggio)</td><td>chat, quando le formulo</td><td>1F-W7, 1F-W8</td></tr>
     </tbody>
   </table>

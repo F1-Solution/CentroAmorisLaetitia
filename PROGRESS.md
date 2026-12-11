@@ -583,3 +583,5 @@ PHASE:1F WAVE:1F-W4 STATUS:complete TS:2026-11-09T09:43:27Z
 <!-- 1F-W5 T9: D358 A (DR-472), D359 A (DR-473) registrate; HO-073 parte 1, HO-077 e HO-078 registrati; procedura della T9 e riferimento.sh scritti; script versione 9 in scrittura. 2026-12-11T14:41:26Z -->
 <!-- 1F-W5 T9: script dell'agente versione 9 scritto (6 comandi, prove alla CI), revisione con una correzione (riferimento staging senza password); commit in attesa di conferma. 2026-12-11T14:48:25Z -->
 <!-- 1F-W5 T9: DR-474 (password di prova note all'agente); HO-078 data 11-12-2026; HO-073 §7 eseguito dall'utente, verificati 11 volumi e cartelle assenti; resta §7.4. 2026-12-11T16:14:47Z -->
+<!-- 1F-W5 T9: commit 0850225 (v9, DR-474, esiti HO-073/077/078) con push; CI verde; stato-fasi aggiornato con i prossimi passi. 2026-12-11T16:34:11Z -->
+<!-- DR-450: HO-073 chiuso, §7.4 non serve (SSD con BitLocker); commit della pagina delle fasi. 2026-12-11T16:37:52Z -->
