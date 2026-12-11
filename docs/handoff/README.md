@@ -83,6 +83,8 @@ Convenzione: `HO-<numero>-<argomento>.md`.
 | HO-073 | [Dati reali fuori dallo sviluppo, parte 1: isolamento](HO-073-dati-reali-fuori-dallo-sviluppo-DR-450.md) | 1F | ⏳ **da eseguire** dal 2026-12-06 — archivio cifrato di `source-private/` e `.reference/`, elenco dei volumi, cancellazioni con conferma puntuale (DR-450) |
 | HO-075 | [Timer del backup, rotazione e istantanee](HO-075-timer-del-backup-e-istantanee-1F-W5.md) | 1F | 🔄 **in corso** dal 2026-12-10: istantanee ok, primo backup e `check` ok, timer installati; §7 l'11 dicembre, poi revoca del token — esegue l'agente (DR-456); rotazione invariata 7/4 (DR-455); token Hetzner di sola lettura (DR-457) |
 | HO-076 | [Account `agente` sul server](HO-076-account-agente-sul-server-DR-456.md) | 1F | ✅ **eseguito** il 2026-12-09 — account `agente` attivo, script versione 2 e helper installati; `sudo -l` limitato allo script; comando rifiutato con codice 64 (DR-456) |
+| HO-077 | [Casella di posta delle notifiche sul server](HO-077-casella-di-posta-sul-server-1F-W6.md) | 1F | ⏳ prima della T9 della W6 — valori SMTP nello staging, invio spento (DR-301, DR-463) |
+| HO-078 | [Accordo con Aruba e secondo fattore sulla casella](HO-078-accordo-aruba-e-secondo-fattore-della-casella-1F-W6.md) | 1F | ⏳ al Centro, prima della T9 della W6 — parere MI-06 7c e 12 |
 
 ## Chiuse nel Round 3 del 2026-09-14
 

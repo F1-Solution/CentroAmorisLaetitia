@@ -125,9 +125,10 @@ conformità GDPR. L'agente non vede compilazioni reali né credenziali della pos
   ripresa dopo un riavvio (la compilazione resta «Non ancora tentata»); la cancellazione del
   registro non è a blocchi (volume atteso piccolo); nessun tetto orario alle email oltre al
   limite del modulo.
-- [ ] `docs/deploy/moduli-e-posta-1F-W6.md`; tabella §6; `infra/deploy/README.md` (variabili
-  della posta); handoff per credenziali SMTP sul server, accordo art. 28 con Aruba (7c) e
-  autenticazione a più fattori sulla casella (12).
+- [x] `docs/deploy/moduli-e-posta-1F-W6.md`; tabella §6; `infra/deploy/README.md` (variabili
+  della posta, scadenze, potatura dei registri); HO-077 credenziali SMTP sullo staging, HO-078
+  accordo art. 28 con Aruba (7c) e autenticazione a più fattori sulla casella (12). Da
+  aggiornare con la T7.
 - [ ] Audit W6-1…W6-9 prima della richiesta di commit; commit e push su conferma.
 
 ### T9 — Staging (dopo la chiusura della W5, conferme puntuali)
@@ -147,6 +148,9 @@ conformità GDPR. L'agente non vede compilazioni reali né credenziali della pos
 | **D352** | Testi A.1 e A.2 (informativa e avviso nel modulo) | **DR-466**: A, avvisi A.2 e A.4, nessuna casella, informativa nel CMS |
 | **D353** | Nomi degli oggetti nel registro (parere 3c, DR-315) | **DR-467**: B, media solo con identificativo |
 | D354 | PayPal (parere 7d) | chiusa con un fatto: l'indirizzo porta solo titolo del modulo e importo (`payment.ts`), `Referrer-Policy` `strict-origin-when-cross-origin`; resta l'avviso A.4 dentro D352 |
+| **D355** | Scelta dell'avviso per modulo | **DR-468**: B, campo «Tipo di avviso» (iscrizione, adesione, contatto) precompilato dall'import |
+| **D356** | «Canale dedicato» nel testo del contatto | **DR-469**: C, frase tolta; difforme da A.2, rischio accettato |
+| **D357** | Posizione dell'avviso PayPal | **DR-470**: A, sopra «Vai al pagamento» nella conferma |
 
 ## 5. Dipendenze nuove
 
@@ -162,10 +166,10 @@ conformità GDPR. L'agente non vede compilazioni reali né credenziali della pos
 | 3a compilazioni e digest | T6 secondo DR-461 | codice fatto, difforme con rischio accettato |
 | 3c registro | T6 secondo DR-465; media senza nome (DR-467) | codice fatto |
 | 5a, 5b informativa e avviso | T7 secondo DR-466 | da fare |
-| 7c accordo con Aruba | handoff al Centro prima dell'invio reale | da fare |
+| 7c accordo con Aruba | HO-078 al Centro prima dell'invio reale | handoff scritto |
 | 7d PayPal | nessun dato dei moduli nell'indirizzo (verificato il 2026-12-10); avviso A.4 con D352 | fatto |
 | 11 lettura e notifiche | T2…T5 secondo DR-463 e DR-464 | codice fatto, lettura difforme con rischio accettato |
-| 12 MFA sulla casella | handoff al Centro | da fare |
+| 12 MFA sulla casella | HO-078 al Centro | handoff scritto |
 | 13 notifiche spente durante il delta | W7: invio spento per default (T5) | coperto da W6-2 |
 | 2, 4, 6, 8, 9, 10 | fuori dal codice della W6 (W7, Centro, documenti) | rimandati con motivo |
 

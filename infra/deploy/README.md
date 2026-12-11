@@ -58,6 +58,22 @@ l'immagine dell'API.
 - `BACKUP_OUT_SUBNET` e `BACKUP_OUT_BRIDGE` (rete d'uscita dei backup) sono obbligatorie e diverse per
   ambiente (DR-412): `10.77.86.0/24` e `amoris-bkp-prod` in produzione, `10.77.87.0/24` e
   `amoris-bkp-stag` in staging.
+- **Notifica email delle compilazioni (1F-W6, DR-301, DR-463).** Nel file dei segreti, righe
+  commentate in `.env.production.example`. Senza `MAIL_ENABLED=true` l'invio è spento e ogni
+  compilazione riceve il codice `disabled`.
+
+  | Chiave | Valore |
+  |---|---|
+  | `MAIL_ENABLED` | `true` per inviare; assente o `false`: spento |
+  | `SMTP_HOST`, `SMTP_PORT` | server SMTP di Aruba; la porta 465 usa TLS implicito, le altre STARTTLS obbligatorio |
+  | `SMTP_USER`, `SMTP_PASSWORD` | la casella del Centro che invia; la password è un segreto |
+  | `MAIL_FROM` | mittente, la stessa casella |
+  | `MAIL_TO` | l'unica casella che riceve, deve stare in `MAIL_ALLOWED_RECIPIENTS` |
+  | `MAIL_ALLOWED_RECIPIENTS` | caselle ammesse, separate da virgole; se `MAIL_TO` non c'è, l'API non parte |
+
+  Il testo è fisso (A.6 del parere MI-06): niente titolo del modulo, nomi o campi. L'invio parte
+  dopo il salvataggio, un solo tentativo, senza bloccare la risposta al visitatore; l'esito si
+  legge nella schermata «Compilazioni». Durante l'import del delta l'invio resta spento (MI-06 13).
 - Le regolazioni dell'API (tempi dell'accesso, limiti dei form) vanno in
   `ambiente/<valore>.env`, non nel file dei segreti: il Compose passa all'API solo le
   chiavi che nomina.
@@ -169,7 +185,9 @@ Cancella le sessioni scadute o revocate da più di 30 giorni e, più vecchie di 
 <compose> run --rm --no-deps api node bin/auth-purge.js
 ```
 
-Esito atteso: «Pulizia eseguita: N sessioni e M righe di tentativi cancellate.»; con codice diverso da 0 non ha cancellato nulla di cui fidarsi. La durata del registro delle operazioni è una decisione ancora aperta e questo comando non la tocca.
+Dalla 1F-W6 lo stesso comando applica anche le scadenze dei dati: azzera indirizzo cifrato e browser delle compilazioni dopo 7 giorni (le compilazioni non si cancellano, DR-461) e cancella le righe del registro delle operazioni più vecchie di 6 mesi (DR-465).
+
+Esito atteso, due righe: «Pulizia eseguita: N sessioni e M righe di tentativi cancellate.» e «Scadenze eseguite: D digest di compilazioni azzerati e R righe di registro cancellate.»; con codice diverso da 0 non ha cancellato nulla di cui fidarsi. Lo script dell'agente versione 8 richiede entrambe le righe: si installa **dopo** il rilascio dell'immagine API che le stampa.
 
 ## 4. Verifica
 
@@ -322,7 +340,10 @@ file, e la chiave SSH e `known_hosts` al loro posto (vedi «Chiavi e file»). Le
   Altre istantanee nello stesso repository non si toccano mai.
 - `check` dura pochi secondi su dati piccoli e va lanciato ogni settimana dal timer.
 - Il registro delle cancellazioni (DR-381) e il suo riuso dopo un ripristino non esistono
-  ancora: si fanno nella `1F-W6`.
+  ancora e non sono assegnati a una wave: le cancellazioni su richiesta degli interessati restano
+  manuali (residuo della 1F-W6).
+- I registri del rilascio in `/opt/amoris/rilasci/<ambiente>/registri/` più vecchi di 90 giorni si
+  cancellano a ogni rilascio (DR-462).
 
 ### Esito e codici d'uscita
 

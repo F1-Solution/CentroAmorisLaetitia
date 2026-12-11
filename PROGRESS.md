@@ -574,3 +574,5 @@ PHASE:1F WAVE:1F-W4 STATUS:complete TS:2026-11-09T09:43:27Z
 <!-- 1F-W6 2026-12-10: D347 C (DR-461), D349 A (DR-462), D350 A (DR-463), D351 B (DR-464) registrate; DR-461 e DR-464 difformi dal parere MI-06, rischio accettato. D348 da chiarire (storico delle partecipazioni). D354 chiusa con un fatto (PayPal: solo titolo e importo). Secondo round D352-D353. -->
 <!-- 1F-W6 2026-12-11: D348 A (DR-465), D352 A (DR-466), D353 B (DR-467) registrate. Tutte le decisioni della W6 chiuse. -->
 <!-- 1F-W6 T2–T6 scritte nel codice locale, revisione separata senza CRITICAL/HIGH, correzioni su scadenza a 6 mesi e conteggi; commit in attesa di conferma. 2026-12-11T01:07:32Z -->
+<!-- 1F-W6 T2–T6 commit cb3796b; T8 documenti (moduli-e-posta-1F-W6.md, README deploy, HO-077, HO-078) scritti; T7 in attesa di D355–D357. 2026-12-11T05:17:20Z -->
+<!-- 1F-W6: D355 B (DR-468), D356 C (DR-469), D357 A (DR-470) registrate; T7 avviata. 2026-12-11T05:49:14Z -->
