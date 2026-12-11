@@ -152,6 +152,8 @@ nome=$(date -u +%Y%m%dT%H%M%SZ)-$HASH.log
 (umask 077 && : >>"$BASE/registri/$nome") && chmod 600 "$BASE/registri/$nome" || ko "registro non creabile"
 REG=$BASE/registri/$nome
 REGNOME=$nome
+# DR-462: via i registri .log di questo ambiente oltre i 90 giorni; solo file regolari, mai collegamenti né sottocartelle.
+find "$BASE/registri" -maxdepth 1 -type f -name '*.log' -mtime +90 -delete 2>/dev/null || true
 exec 2>>"$REG"
 for residuo in $RESIDUI_KO; do
   printf 'rilascia: ripristino del residuo %s non riuscito, lasciato dov è\n' "$residuo" >&2

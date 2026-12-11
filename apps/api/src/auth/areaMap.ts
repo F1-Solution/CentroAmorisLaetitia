@@ -29,4 +29,5 @@ export const AREA_OF_PERMISSION: Readonly<Record<string, readonly AdminArea[]>> 
   [PERMISSIONS.usersManage]: ['impostazioni'],
   [PERMISSIONS.auditRead]: ['impostazioni'],
   [PERMISSIONS.siteSettingsWrite]: ['impostazioni'],
+  [PERMISSIONS.submissionsRead]: ['impostazioni'],
 };

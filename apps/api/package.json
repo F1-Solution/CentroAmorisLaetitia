@@ -31,6 +31,7 @@
     "drizzle-orm": "^0.45.2",
     "fastify": "^5.12.6",
     "fastify-type-provider-zod": "^6.0.0",
+    "nodemailer": "10.6.1",
     "sharp": "0.35.5",
     "zod": "^4.6.6"
   },

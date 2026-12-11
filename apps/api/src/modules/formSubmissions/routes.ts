@@ -42,8 +42,8 @@ const submissionResponse = z.object({
 
 /**
  * `POST /forms/{slug}/submissions` (ADR-010 §4.3): un solo endpoint, convalida
- * generata dalla definizione, scrittura **prima** di qualunque notifica — che
- * in Fase 1E non parte mai (DR-108).
+ * generata dalla definizione, scrittura **prima** della notifica, che parte
+ * fuori dalla risposta e solo con `MAIL_ENABLED=true` (DR-463).
  */
 export async function formSubmissionRoutes(app: FastifyInstance): Promise<void> {
   const typed = app.withTypeProvider<ZodTypeProvider>();
@@ -60,7 +60,8 @@ export async function formSubmissionRoutes(app: FastifyInstance): Promise<void> 
       },
       schema: {
         tags: ['pubblico'],
-        summary: 'Invia una compilazione di un form pubblico, salvata senza email (DR-108)',
+        summary:
+          'Invia una compilazione di un form pubblico, salvata e poi notificata con un avviso minimo (DR-463)',
         params: z.object({ slug: z.string().min(1).max(200) }),
         body: submissionBody,
         response: { 200: submissionResponse, ...errorResponses(400, 404, 429) },
@@ -129,17 +130,22 @@ export async function formSubmissionRoutes(app: FastifyInstance): Promise<void> 
         });
       }
 
-      await app.db.insert(schema.formSubmissions).values({
-        formId: form.id,
-        submittedAt: new Date(),
-        origin: 'live',
-        payload: parsed.data,
-        ipHash,
-        userAgent:
-          typeof request.headers['user-agent'] === 'string'
-            ? request.headers['user-agent'].slice(0, 500)
-            : null,
-      });
+      const [saved] = await app.db
+        .insert(schema.formSubmissions)
+        .values({
+          formId: form.id,
+          submittedAt: new Date(),
+          origin: 'live',
+          payload: parsed.data,
+          ipHash,
+          userAgent:
+            typeof request.headers['user-agent'] === 'string'
+              ? request.headers['user-agent'].slice(0, 500)
+              : null,
+        })
+        .returning({ id: schema.formSubmissions.id });
+      // La notifica parte dopo il salvataggio e fuori dalla risposta: un suo guasto non tocca il visitatore.
+      if (saved) app.notifier.enqueue(saved.id);
 
       const paymentField = fields.find((field) => field.type === 'payment-single');
       const amount = paymentField

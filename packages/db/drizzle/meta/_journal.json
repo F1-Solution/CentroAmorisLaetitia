@@ -99,6 +99,13 @@
       "when": 1794173625716,
       "tag": "0013_secondo_fattore_totp",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796944070710,
+      "tag": "0014_permesso_compilazioni",
+      "breakpoints": true
     }
   ]
 }

@@ -15,7 +15,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { AREA_DEFINITIONS, type AreaId } from '../lib/areas';
+import { AREA_DEFINITIONS, SECTION_PERMISSION, type AreaId } from '../lib/areas';
 import { choiceUrlFor } from '../lib/returnPath';
 import { secondFactorPending, useSession, vestmentsOf } from '../lib/session';
 
@@ -189,7 +189,12 @@ export function AreaShell({
           link={Link}
           groups={definition.groups.map((group) => ({
             ...group,
-            sections: group.sections.map((section) => ({ ...section })),
+            sections: group.sections
+              .filter((section) => {
+                const needed = SECTION_PERMISSION[section.id];
+                return needed === undefined || user.permissions.includes(needed);
+              })
+              .map((section) => ({ ...section })),
           }))}
           activeSectionId={sectionId}
           collapsed={collapsed}

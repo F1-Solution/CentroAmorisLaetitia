@@ -940,6 +940,39 @@ describe('permessi dei file estratti (B4)', () => {
   });
 });
 
+describe('potatura dei registri a 90 giorni (DR-462)', () => {
+  const REGISTRI = `${ROOT}/rilasci/staging/registri`;
+
+  it('toglie i soli registri .log più vecchi di 90 giorni di questo ambiente, senza seguire i collegamenti', () => {
+    reset();
+    const prep = bash(`set -e
+mkdir -p ${REGISTRI} ${ROOT}/rilasci/production/registri ${ROOT}/fuori
+chmod 700 ${REGISTRI}
+touch -d '91 days ago' ${REGISTRI}/20200101T000000Z-vecchio.log
+touch -d '89 days ago' ${REGISTRI}/20200102T000000Z-recente.log
+touch -d '91 days ago' ${REGISTRI}/nota-vecchia.txt
+touch -d '91 days ago' ${ROOT}/fuori/bersaglio.log
+ln -s ${ROOT}/fuori/bersaglio.log ${REGISTRI}/20200103T000000Z-collegamento.log
+touch -h -d '91 days ago' ${REGISTRI}/20200103T000000Z-collegamento.log
+touch -d '91 days ago' ${ROOT}/rilasci/production/registri/20200104T000000Z-altro-ambiente.log
+chown -R deploy:deploy ${ROOT}`);
+    expect(prep.status, prep.stderr).toBe(0);
+    const r = ssh(rilascia('staging', HASH, ''));
+    expect(r.status, r.stderr).toBe(0);
+    const left = listing(REGISTRI);
+    expect(left).not.toContain('20200101T000000Z-vecchio.log');
+    expect(left).toContain('20200102T000000Z-recente.log');
+    expect(left).toContain('nota-vecchia.txt');
+    expect(left).toContain('20200103T000000Z-collegamento.log');
+    expect(bash(`test -e ${ROOT}/fuori/bersaglio.log && echo si`).stdout.trim()).toBe('si');
+    expect(listing(`${ROOT}/rilasci/production/registri`)).toContain(
+      '20200104T000000Z-altro-ambiente.log',
+    );
+    // Il registro del rilascio appena fatto c'è sempre.
+    expect(left.some((name) => name.endsWith(`-${HASH}.log`))).toBe(true);
+  });
+});
+
 describe('uscita di docker solo nel registro sul server (DR-422)', () => {
   const registro = (out: Record<string, unknown>): string => String(out.registro ?? '');
 

@@ -10,4 +10,5 @@ export * from './errors.js';
 export * from './health.js';
 export * from './mediaRules.js';
 export * from './seoSchemaTypes.js';
+export * from './submissions.js';
 export * from './terms.js';

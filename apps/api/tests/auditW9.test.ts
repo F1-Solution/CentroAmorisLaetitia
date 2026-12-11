@@ -105,8 +105,16 @@ describe('W8-20: l’oggetto si nomina anche per i media, i redirect, i modelli 
     const righe = (await listAll()).filter((i) => i.entityType === 'media');
     const upload = righe.find((i) => i.action === 'media.upload');
     const remove = righe.find((i) => i.action === 'media.delete');
-    expect(upload?.entityLabel).toBe('immagine-w9.png');
-    expect(remove?.entityLabel).toBe('immagine-w9.png');
+    // DR-467: per i media il registro conserva solo l'identificativo, e a media eliminato non c'è più un nome.
+    expect(upload?.entityId).toBe(id);
+    expect(upload?.entityLabel).toBeNull();
+    expect(remove?.entityLabel).toBeNull();
+    const stored = await harness.db
+      .select({ detail: schema.auditLog.detail })
+      .from(schema.auditLog)
+      .where(eq(schema.auditLog.entityType, 'media'));
+    expect(stored.length).toBeGreaterThanOrEqual(2);
+    expect(JSON.stringify(stored)).not.toContain('immagine-w9');
   });
 
   it('redirect creato, modificato ed eliminato: l’indirizzo di partenza', async () => {

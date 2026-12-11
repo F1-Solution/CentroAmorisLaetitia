@@ -96,12 +96,12 @@ describe('fase users', () => {
     expect(roles[0]?.isSystem).toBe(true);
     expect(roles[0]?.label).toBe('Redazione');
 
-    // Otto permessi e tre per `amministrazione` li semina la migrazione (DR-227); i cinque di `editor` la fase.
+    // Nove permessi e quattro per `amministrazione` li semina la migrazione (DR-227, DR-464); i cinque di `editor` la fase.
     const permissions = await testDb.db.select().from(schema.permissions);
-    expect(permissions).toHaveLength(8);
+    expect(permissions).toHaveLength(9);
 
     const rolePermissions = await testDb.db.select().from(schema.rolePermissions);
-    expect(rolePermissions).toHaveLength(8);
+    expect(rolePermissions).toHaveLength(9);
 
     const userRoles = await testDb.db.select().from(schema.userRoles);
     expect(userRoles).toHaveLength(1);

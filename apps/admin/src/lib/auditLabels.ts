@@ -47,6 +47,8 @@ const ACTION_LABELS: Readonly<Record<string, string>> = {
   'auth.sessions_revoked': 'Chiusura delle sessioni',
   'auth.context_changed': 'Cambio di area',
   'POST /forms/:slug/submissions': 'Invio di un modulo dal sito',
+  'submissions.list': 'Ha consultato l’elenco delle compilazioni',
+  'submissions.read': 'Ha aperto una compilazione',
 };
 
 const ENTITY_LABELS: Readonly<Record<string, string>> = {
@@ -62,6 +64,7 @@ const ENTITY_LABELS: Readonly<Record<string, string>> = {
   term: 'Categoria',
   term_seo: 'SEO di una categoria',
   account: 'Account',
+  form_submission: 'Compilazione',
 };
 
 /** Azione senza etichetta: si mostra il codice, non si nasconde la riga. */

@@ -18,7 +18,7 @@ HOME=/root
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export LC_ALL HOME PATH
 
-VERSIONE=7
+VERSIONE=8
 SE=/opt/amoris/agente/amoris-agente
 ASKPASS=/opt/amoris/agente/amoris-askpass
 RADICE=/opt/amoris
@@ -496,7 +496,7 @@ EOF
     ;;
 
   pulizia)
-    # HO-061 §7 (R25, N4): sessioni e tentativi oltre 30 giorni; stampa solo la riga con i conteggi.
+    # HO-061 §7 (R25, N4): sessioni e tentativi oltre 30 giorni, digest e registro (DR-461, DR-465); stampa solo le righe dei conteggi.
     [ $# -ge 1 ] || rifiuta
     case $1 in
       installa)
@@ -539,7 +539,10 @@ EOF
           exit $rc
         fi
         conteggi='^Pulizia eseguita: [0-9]+ sessioni e [0-9]+ righe di tentativi cancellate\.$'
+        # Versione 8: seconda riga con le scadenze di compilazioni e registro (DR-461, DR-465).
+        scadenze='^Scadenze eseguite: [0-9]+ digest di compilazioni azzerati e [0-9]+ righe di registro cancellate\.$'
         grep -E "$conteggi" "$REG" | tail -n 1 | grep . || json_ko 1 conteggi
+        grep -E "$scadenze" "$REG" | tail -n 1 | grep . || json_ko 1 conteggi
         ;;
       *) rifiuta ;;
     esac

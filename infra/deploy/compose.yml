@@ -130,6 +130,15 @@ services:
       S3_BUCKET_PRIVATE: ${S3_BUCKET_PRIVATE:-media-private}
       SCRUB_SERVICE_URL: http://scrub:3003
       SCRUB_SERVICE_TOKEN: ${SCRUB_SERVICE_TOKEN:?manca SCRUB_SERVICE_TOKEN}
+      # Notifica email delle compilazioni (DR-463): spenta se manca MAIL_ENABLED=true.
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_TO: ${MAIL_TO:-}
+      MAIL_ALLOWED_RECIPIENTS: ${MAIL_ALLOWED_RECIPIENTS:-}
     tmpfs:
       - /tmp:size=256m,mode=1777
     networks: [app, data, scrub]

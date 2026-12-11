@@ -68,44 +68,47 @@ conformità GDPR. L'agente non vede compilazioni reali né credenziali della pos
 
 ### T1 — Decisioni (grill-me)
 
-- [ ] Primo round D347…D351 (§4); risposte nel registro delle decisioni e in `W6-decisioni.md`.
-- [ ] Secondo round: D352 testi A.1 e A.2 (informativa e avviso nel modulo), D353 titoli del
+- [x] Primo round D347…D351 (§4); risposte nel registro delle decisioni e in `W6-decisioni.md`.
+- [x] Secondo round: D352 testi A.1 e A.2 (informativa e avviso nel modulo), D353 titoli del
   registro ridotti a riferimenti tecnici (parere 3c, DR-315), D354 verifica di PayPal (7d).
 
 ### T2 — Permesso e ruolo (dopo D351, prova rossa prima)
 
-- [ ] Prove: 401 senza sessione, 403 per ogni ruolo esistente, 200 solo con il permesso.
-- [ ] `submissions.read` in `permissions.ts` e `areaMap.ts`; migrazione `0014`; contratti.
+- [x] Prove: 401 senza sessione, 403 per ogni ruolo esistente, 200 solo con il permesso.
+- [x] `submissions.read` in `permissions.ts` e `areaMap.ts`; migrazione `0014`; contratti.
 
 ### T3 — Rotte di lettura e registro delle consultazioni (prova rossa prima)
 
-- [ ] `GET` elenco (filtri per modulo e data, paginazione, nessun contenuto nell'elenco oltre a
+- [x] `GET` elenco (filtri per modulo e data, paginazione, nessun contenuto nell'elenco oltre a
   modulo, data, origine e stato della notifica) e dettaglio; contratti e OpenAPI.
-- [ ] `writeAudit` esplicito a ogni consultazione, senza contenuto; prova che il `detail` non
+- [x] `writeAudit` esplicito a ogni consultazione, senza contenuto; prova che il `detail` non
   contiene valori del payload.
 
 ### T4 — Schermata «Compilazioni» (prova rossa prima)
 
-- [ ] Elenco e dettaglio nell'area amministrativa, sola lettura, visibili solo con il permesso;
-  prove con React Testing Library; e2e con dati sintetici.
+- [x] Elenco e dettaglio nell'area amministrativa, sola lettura, visibili solo con il permesso;
+  prove con React Testing Library. Lo e2e con dati sintetici è scritto ma non ancora eseguito
+  (serve lo store a oggetti locale).
 
 ### T5 — Notifica email (dopo D350, prova rossa prima)
 
-- [ ] Dipendenza di posta dichiarata (§5); variabili `MAIL_ENABLED`, `SMTP_HOST`, `SMTP_PORT`,
+- [x] Dipendenza di posta dichiarata (§5); variabili `MAIL_ENABLED`, `SMTP_HOST`, `SMTP_PORT`,
   `SMTP_USER`, `SMTP_PASSWORD` (segreto), `MAIL_FROM`, `MAIL_TO`, `MAIL_ALLOWED_RECIPIENTS` in
   `config.ts` e negli `.env.example`, validate all'avvio.
-- [ ] Invio dopo il salvataggio, fuori dalla risposta al visitatore; esito in `notified_at` o
+- [x] Invio dopo il salvataggio, fuori dalla risposta al visitatore; esito in `notified_at` o
   `notification_error` (solo un codice da un elenco fisso, mai il testo del server SMTP).
-- [ ] Prove con un trasporto finto: testo fisso, nessun campo, errore SMTP, invio spento,
+- [x] Prove con un trasporto finto: testo fisso, nessun campo, errore SMTP, invio spento,
   destinatario non ammesso.
 
 ### T6 — Scadenze (dopo D347, D348, D349, prova rossa prima)
 
-- [ ] Pulizia di compilazioni, `ip_hash` e `user_agent` e registro nella manutenzione dell'API;
-  conteggi senza contenuto nell'uscita.
-- [ ] Script dell'agente: la pulizia notturna chiama anche la nuova manutenzione (versione 8,
-  prove e shellcheck); installazione con handoff dopo la W5.
-- [ ] Potatura dei registri del rilascio in `rilascia.sh` con prova.
+- [x] Pulizia di `ip_hash` e `user_agent` (le compilazioni restano, DR-461) e del registro nella
+  manutenzione dell'API; conteggi senza contenuto nell'uscita.
+- [~] Script dell'agente: la pulizia notturna chiama anche la nuova manutenzione (versione 8).
+  Prove Docker e shellcheck da eseguire in CI (immagini assenti in locale); installazione con
+  handoff dopo la W5, **dopo** il rilascio dell'immagine API con la nuova manutenzione, altrimenti
+  `pulizia esegui` fallisce sul passo dei conteggi.
+- [x] Potatura dei registri del rilascio in `rilascia.sh` con prova (Docker in CI).
 
 ### T7 — Avviso privacy nel modulo e informativa (dopo D352)
 
@@ -114,7 +117,14 @@ conformità GDPR. L'agente non vede compilazioni reali né credenziali della pos
 
 ### T8 — Verifica, riesame, documenti
 
-- [ ] Verifica come la CI; revisore separato sul diff; correzioni.
+- [x] Verifica come la CI; revisore separato sul diff (2026-12-11: nessun CRITICAL né HIGH);
+  corretti il trabocco dei mesi e le cancellazioni senza conteggio, aggiunta la prova 403 prima
+  di 404.
+- Note dalla revisione, accettate: con l'invio spento ogni compilazione riceve il codice
+  `disabled` (schermata: «Invio spento»); l'invio è in memoria, a un solo tentativo, senza
+  ripresa dopo un riavvio (la compilazione resta «Non ancora tentata»); la cancellazione del
+  registro non è a blocchi (volume atteso piccolo); nessun tetto orario alle email oltre al
+  limite del modulo.
 - [ ] `docs/deploy/moduli-e-posta-1F-W6.md`; tabella §6; `infra/deploy/README.md` (variabili
   della posta); handoff per credenziali SMTP sul server, accordo art. 28 con Aruba (7c) e
   autenticazione a più fattori sulla casella (12).
@@ -149,12 +159,12 @@ conformità GDPR. L'agente non vede compilazioni reali né credenziali della pos
 | Domanda | Attuazione nella W6 | Stato |
 |---|---|---|
 | 1 basi giuridiche, campi superflui | notifica minima (T5); campi dei moduli: elenco per il Centro | da fare |
-| 3a compilazioni e digest | T6 secondo D347 | da decidere |
-| 3c registro | T6 secondo D348; titoli con D353 | da decidere |
-| 5a, 5b informativa e avviso | T7 secondo D352 | secondo round |
+| 3a compilazioni e digest | T6 secondo DR-461 | codice fatto, difforme con rischio accettato |
+| 3c registro | T6 secondo DR-465; media senza nome (DR-467) | codice fatto |
+| 5a, 5b informativa e avviso | T7 secondo DR-466 | da fare |
 | 7c accordo con Aruba | handoff al Centro prima dell'invio reale | da fare |
 | 7d PayPal | nessun dato dei moduli nell'indirizzo (verificato il 2026-12-10); avviso A.4 con D352 | fatto |
-| 11 lettura e notifiche | T2…T5 | da decidere |
+| 11 lettura e notifiche | T2…T5 secondo DR-463 e DR-464 | codice fatto, lettura difforme con rischio accettato |
 | 12 MFA sulla casella | handoff al Centro | da fare |
 | 13 notifiche spente durante il delta | W7: invio spento per default (T5) | coperto da W6-2 |
 | 2, 4, 6, 8, 9, 10 | fuori dal codice della W6 (W7, Centro, documenti) | rimandati con motivo |

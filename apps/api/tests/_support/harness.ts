@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import postgres from 'postgres';
-import { buildApp } from '../../src/app.js';
+import { buildApp, type BuildOptions } from '../../src/app.js';
 import { loadConfig, type Config } from '../../src/config.js';
 import type { AdminArea } from '../../src/auth/areas.js';
 import { PERMISSIONS } from '../../src/auth/permissions.js';
@@ -126,6 +126,7 @@ export interface Harness {
 export async function createHarness(
   namePrefix: string,
   overrides: Record<string, string> = {},
+  buildOptions: Omit<BuildOptions, 'objectStore'> = {},
 ): Promise<Harness> {
   const name = `${namePrefix}_${process.pid}_${Date.now()}`;
   const admin = postgres(urlForDatabase('postgres'), { max: 1, onnotice: () => {} });
@@ -138,7 +139,7 @@ export async function createHarness(
 
   const config = testConfig(urlForDatabase(name), overrides);
   const store = fakeObjectStore();
-  const app = await buildApp(config, { objectStore: store });
+  const app = await buildApp(config, { ...buildOptions, objectStore: store });
   await app.ready();
 
   // Il ruolo `editor` con i cinque permessi storici; permessi e ruolo `amministrazione`

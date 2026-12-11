@@ -72,7 +72,7 @@ const calls = (): string[] =>
     .filter((l) => l !== '');
 const reset = (): void => {
   bash(
-    `rm -f ${FINTO}/chiamate.log ${FINTO}/rc ${FINTO}/zfs ${FINTO}/home ${FINTO}/rete ${FINTO}/radice ${FINTO}/ssh-rc ${FINTO}/fw-rc ${FINTO}/keyscan-male ${FINTO}/keyscan-due ${FINTO}/rete-radice ${FINTO}/zfs-publickey ${FINTO}/pulizia-male ${FINTO}/zfs-elenco ${FINTO}/zfs-scrivibile ${FINTO}/mkdir-msg ${FINTO}/radice-negata ${FINTO}/zfs-casa ${FINTO}/pulizia-errore ${FINTO}/schema; true`,
+    `rm -f ${FINTO}/chiamate.log ${FINTO}/rc ${FINTO}/zfs ${FINTO}/home ${FINTO}/rete ${FINTO}/radice ${FINTO}/ssh-rc ${FINTO}/fw-rc ${FINTO}/keyscan-male ${FINTO}/keyscan-due ${FINTO}/rete-radice ${FINTO}/zfs-publickey ${FINTO}/pulizia-male ${FINTO}/zfs-elenco ${FINTO}/zfs-scrivibile ${FINTO}/mkdir-msg ${FINTO}/radice-negata ${FINTO}/zfs-casa ${FINTO}/pulizia-errore ${FINTO}/schema ${FINTO}/scadenze-male ${FINTO}/scadenze-assenti; true`,
   );
 };
 const jsonLines = (r: Result): Record<string, unknown>[] =>
@@ -95,6 +95,8 @@ case "$*" in
     if [ -e ${FINTO}/pulizia-errore ]; then cat ${FINTO}/pulizia-errore >&2; exit 1; fi
     if [ -e ${FINTO}/pulizia-male ]; then echo "Pulizia eseguita: ${SECRET}" >&2
     else echo "Pulizia eseguita: 1 sessioni e 2 righe di tentativi cancellate." >&2; fi
+    if [ -e ${FINTO}/scadenze-male ]; then echo "Scadenze eseguite: ${SECRET}" >&2
+    elif [ ! -e ${FINTO}/scadenze-assenti ]; then echo "Scadenze eseguite: 3 digest di compilazioni azzerati e 4 righe di registro cancellate." >&2; fi
     ;;
   *" run "*)
     echo "${NOISE}-stdout"
@@ -323,7 +325,7 @@ describe('comandi consentiti', () => {
   it('versione', () => {
     const r = agente('versione');
     expect(r.status, r.stderr).toBe(0);
-    expect(jsonLines(r)).toEqual([{ comando: 'versione', versione: 7 }]);
+    expect(jsonLines(r)).toEqual([{ comando: 'versione', versione: 8 }]);
   });
 
   it('stato usa la cartella reale del rilascio, non «corrente», e stampa servizi e salute', () => {
@@ -386,7 +388,7 @@ describe('comandi consentiti', () => {
     bash('touch /etc/systemd/system/amoris-backup-out-production.service');
     const r = agente('timer installa');
     expect(r.status, r.stderr).toBe(0);
-    expect(jsonLines(r)).toEqual([{ comando: 'timer installa', esito: 'ok', versione: 7 }]);
+    expect(jsonLines(r)).toEqual([{ comando: 'timer installa', esito: 'ok', versione: 8 }]);
     const units = bash(
       'cd /etc/systemd/system && cat amoris-backup.service amoris-backup.timer amoris-backup-check.service amoris-backup-check.timer',
     );
@@ -770,7 +772,7 @@ describe('versione 2: HO-059 e HO-061', () => {
     expect(jsonLines(r)[0]).toMatchObject({ passo: 'verifica' });
   });
 
-  it('pulizia installa scrive due timer; pulizia esegui stampa solo la riga dei conteggi', () => {
+  it('pulizia installa scrive due timer; pulizia esegui stampa solo le righe dei conteggi', () => {
     reset();
     expect(agente('pulizia installa').status).toBe(0);
     const u = bash(
@@ -781,7 +783,10 @@ describe('versione 2: HO-059 e HO-061', () => {
     reset();
     const r = agente('pulizia esegui production');
     expect(r.status, r.stdout + r.stderr).toBe(0);
-    expect(r.stdout.trim()).toBe('Pulizia eseguita: 1 sessioni e 2 righe di tentativi cancellate.');
+    expect(r.stdout.trim().split('\n')).toEqual([
+      'Pulizia eseguita: 1 sessioni e 2 righe di tentativi cancellate.',
+      'Scadenze eseguite: 3 digest di compilazioni azzerati e 4 righe di registro cancellate.',
+    ]);
     const c = calls();
     expect(c).toHaveLength(2);
     expect(c[0]).toContain(`docker ${COMPOSE} exec -T db sh -c psql -X -tA`);
@@ -970,6 +975,25 @@ describe('versione 2: difese della seconda revisione', () => {
   it('pulizia esegui non stampa righe con un formato diverso dai conteggi', () => {
     reset();
     bash(`touch ${FINTO}/pulizia-male`);
+    const r = agente('pulizia esegui production');
+    expect(r.status).toBe(1);
+    expect(r.stdout).not.toContain(SECRET);
+    expect(jsonLines(r)[0]).toMatchObject({ passo: 'conteggi' });
+  });
+});
+
+describe('scadenze della versione 8 (DR-461, DR-465)', () => {
+  it('senza la riga delle scadenze la pulizia fallisce al passo conteggi', () => {
+    reset();
+    bash(`touch ${FINTO}/scadenze-assenti`);
+    const r = agente('pulizia esegui production');
+    expect(r.status).toBe(1);
+    expect(jsonLines(r)[0]).toMatchObject({ passo: 'conteggi' });
+  });
+
+  it('una riga delle scadenze con un formato diverso non si stampa', () => {
+    reset();
+    bash(`touch ${FINTO}/scadenze-male`);
     const r = agente('pulizia esegui production');
     expect(r.status).toBe(1);
     expect(r.stdout).not.toContain(SECRET);

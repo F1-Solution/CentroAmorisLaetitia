@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 
 /** Nome con cui il registro indica un oggetto, letto quando la riga si scrive (W8-20). */
 
-/** Oggetti il cui nome si conserva nel dettaglio della riga. */
+/** Oggetti con identificativo nel registro; il nome si conserva per redirect e voci di menu, non per i media. */
 export const LABELLED_ENTITIES: ReadonlySet<string> = new Set(['media', 'redirect', 'menu_item']);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -46,13 +46,8 @@ export async function resolveObjectLabel(
   entityId: string,
 ): Promise<string | null> {
   if (!LABELLED_ENTITIES.has(entityType) || !isUuid(entityId)) return null;
-  if (entityType === 'media') {
-    const [row] = await db
-      .select({ title: schema.media.title, fileName: schema.media.fileName })
-      .from(schema.media)
-      .where(eq(schema.media.id, entityId));
-    return row ? row.title || row.fileName || null : null;
-  }
+  // DR-467: per i media il registro conserva solo l'identificativo, il nome si legge dal vivo a schermo.
+  if (entityType === 'media') return null;
   if (entityType === 'redirect') {
     const [row] = await db
       .select({ source: schema.redirects.sourcePath })

@@ -38,6 +38,12 @@ import { mediaRoutes } from './modules/media/routes.js';
 import { removeLeftoverScrubDirs } from './modules/media/scrub.js';
 import { menuRoutes } from './modules/menu/routes.js';
 import { formSubmissionRoutes } from './modules/formSubmissions/routes.js';
+import {
+  createNotifier,
+  createSmtpSender,
+  type MailSender,
+  type Notifier,
+} from './modules/formSubmissions/notification.js';
 import { publicMediaRoutes, publicRoutes } from './modules/public/routes.js';
 import { redirectRoutes } from './modules/redirects/routes.js';
 import { roleRoutes } from './modules/roles/routes.js';
@@ -45,6 +51,7 @@ import { seoRoutes } from './modules/seo/routes.js';
 import { settingsRoutes } from './modules/settings/routes.js';
 import { termRoutes } from './modules/terms/routes.js';
 import { auditRoutes } from './modules/audit/routes.js';
+import { submissionRoutes } from './modules/submissions/routes.js';
 import { registerAuditHook } from './plugins/audit.js';
 import { registerAuth } from './plugins/auth.js';
 import { registerCsrf } from './plugins/csrf.js';
@@ -59,6 +66,7 @@ declare module 'fastify' {
     config: Config;
     objectStore: ObjectStore;
     mediaRuntime: MediaRuntime;
+    notifier: Notifier;
   }
 }
 
@@ -91,6 +99,8 @@ export interface BuildOptions {
   readonly objectStore?: ObjectStore;
   /** Destinazione alternativa dei log: le prove la catturano per cercarvi dati che non devono esserci. */
   readonly logStream?: NodeJS.WritableStream;
+  /** Trasporto di posta alternativo: le prove non aprono connessioni SMTP. */
+  readonly mailSender?: MailSender;
 }
 
 /**
@@ -160,7 +170,19 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
   app.decorate('mediaRuntime', createMediaRuntime(config));
   // Le copie dei file lasciate da una pulizia interrotta si cancellano all'avvio (L2).
   await removeLeftoverScrubDirs(app.log);
+  const notifier = createNotifier({
+    db,
+    config,
+    sender: options.mailSender ?? (config.MAIL_ENABLED ? createSmtpSender(config) : undefined),
+    log: app.log,
+  });
+  app.decorate('notifier', notifier);
   app.addHook('onClose', async () => {
+    // Un invio ancora in corso si lascia finire, ma senza tenere ferma la chiusura oltre 10 secondi.
+    await Promise.race([
+      notifier.idle(),
+      new Promise((resolve) => setTimeout(resolve, 10_000).unref()),
+    ]);
     await close();
   });
 
@@ -223,6 +245,7 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
         { name: 'impostazioni', description: 'Impostazioni globali del sito' },
         { name: 'account', description: 'Persone e permessi' },
         { name: 'registro', description: 'Registro delle operazioni, di sola lettura' },
+        { name: 'compilazioni', description: 'Compilazioni dei moduli, di sola lettura' },
         { name: 'pubblico', description: 'Lettura senza accesso, per il sito pubblico' },
       ],
     },
@@ -316,7 +339,14 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
     redirectRoutes,
     roleRoutes,
   );
-  await registerArea(app, 'impostazioni', settingsRoutes, accountRoutes, auditRoutes);
+  await registerArea(
+    app,
+    'impostazioni',
+    settingsRoutes,
+    accountRoutes,
+    auditRoutes,
+    submissionRoutes,
+  );
 
   // Lettura pubblica (DR-104): fuori da ogni area, senza permessi, sola lettura.
   await app.register(publicRoutes, { prefix: '/public' });

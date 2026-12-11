@@ -26,6 +26,11 @@ interface AreaDefinition {
   readonly groups: readonly NavSectionGroup[];
 }
 
+/** Sezioni che compaiono solo a chi ha il permesso (DR-464); le altre seguono l'area. */
+export const SECTION_PERMISSION: Readonly<Record<string, string>> = {
+  compilazioni: 'submissions.read',
+};
+
 /**
  * Le sezioni sono quelle del §7.2 e nient'altro. Quelle che la `1D-W9` deve
  * ancora costruire ci sono comunque: toglierle renderebbe la navigazione una
@@ -74,6 +79,7 @@ export const AREA_DEFINITIONS: Readonly<Record<AreaId, AreaDefinition>> = {
         sections: [
           { id: 'persone', label: 'Persone e permessi', href: '/impostazioni/persone' },
           { id: 'registro', label: 'Registro delle operazioni', href: '/impostazioni/registro' },
+          { id: 'compilazioni', label: 'Compilazioni', href: '/impostazioni/compilazioni' },
           { id: 'sito', label: 'Impostazioni del sito', href: '/impostazioni' },
         ],
       },

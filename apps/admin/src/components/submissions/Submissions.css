@@ -1,0 +1,47 @@
+/* Compilazioni dei moduli, sola lettura. */
+
+.amoris-submissions__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--amoris-space-3);
+  align-items: end;
+  margin-bottom: var(--amoris-space-4);
+  padding: var(--amoris-space-4);
+  border: 1px solid var(--amoris-border);
+  border-radius: var(--amoris-radius);
+}
+
+.amoris-submissions__filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--amoris-space-2);
+}
+
+.amoris-submissions__detail {
+  margin-top: var(--amoris-space-4);
+  padding: var(--amoris-space-4);
+  border: 1px solid var(--amoris-border);
+  border-radius: var(--amoris-radius);
+}
+
+.amoris-submissions__fields {
+  display: grid;
+  grid-template-columns: minmax(8rem, 14rem) 1fr;
+  gap: var(--amoris-space-2) var(--amoris-space-4);
+  margin: var(--amoris-space-3) 0;
+}
+
+.amoris-submissions__fields dt {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.amoris-submissions__fields dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.amoris-submissions__error {
+  margin-bottom: var(--amoris-space-3);
+}

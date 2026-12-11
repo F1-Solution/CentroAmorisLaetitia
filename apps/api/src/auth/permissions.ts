@@ -27,6 +27,8 @@ export const PERMISSIONS = {
   usersManage: 'users.manage',
   auditRead: 'audit.read',
   siteSettingsWrite: 'site.settings.write',
+  /** Lettura delle compilazioni dei moduli, solo all'amministrazione (DR-464). */
+  submissionsRead: 'submissions.read',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

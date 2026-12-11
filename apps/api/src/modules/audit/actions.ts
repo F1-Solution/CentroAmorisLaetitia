@@ -57,4 +57,6 @@ export const FILTERABLE_ACTIONS: readonly string[] = [
   ...CHANGE_ACTIONS,
   ...Object.values(AUTH_ACTIONS),
   FORM_SUBMISSION_ACTION,
+  'submissions.list',
+  'submissions.read',
 ];

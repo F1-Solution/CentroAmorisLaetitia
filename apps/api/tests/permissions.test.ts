@@ -91,6 +91,7 @@ describe('impostazioni del sito', () => {
     expect([...me.json().permissions].sort()).toEqual([
       'audit.read',
       'site.settings.write',
+      'submissions.read',
       'users.manage',
     ]);
     const contents = await harness.app.inject({
@@ -120,7 +121,7 @@ describe('migrazione dei permessi', () => {
     'drizzle',
   );
 
-  it('applicata di nuovo lascia 8 permessi e 3 per l’amministrazione', async () => {
+  it('applicata di nuovo lascia 9 permessi (8 più submissions.read della 0014) e 4 per l’amministrazione', async () => {
     const file = readdirSync(folder).find((name) => name.endsWith('_amministrazione.sql'));
     expect(file, 'migrazione _amministrazione.sql mancante').toBeDefined();
     const statements = readFileSync(path.join(folder, file ?? ''), 'utf8')
@@ -130,7 +131,7 @@ describe('migrazione dei permessi', () => {
     for (const statement of statements) await harness.db.$client.unsafe(statement);
 
     const [permissionCount] = await harness.db.select({ n: count() }).from(schema.permissions);
-    expect(permissionCount?.n).toBe(8);
+    expect(permissionCount?.n).toBe(9);
 
     const [role] = await harness.db
       .select({ id: schema.roles.id, label: schema.roles.label, isSystem: schema.roles.isSystem })
@@ -141,6 +142,6 @@ describe('migrazione dei permessi', () => {
       .select({ n: count() })
       .from(schema.rolePermissions)
       .where(eq(schema.rolePermissions.roleId, role?.id ?? ''));
-    expect(rolePermissions?.n).toBe(3);
+    expect(rolePermissions?.n).toBe(4);
   });
 });

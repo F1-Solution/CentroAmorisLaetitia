@@ -163,7 +163,53 @@ const configSchema = z.object({
   ),
   /** Gettone condiviso con il servizio di pulizia (DR-362): obbligatorio con l'indirizzo. */
   SCRUB_SERVICE_TOKEN: z.preprocess(emptyAsAbsent, secret('SCRUB_SERVICE_TOKEN').optional()),
+
+  /** Notifica email delle compilazioni (DR-463): spenta per default, mai valori nel repository. */
+  MAIL_ENABLED: z.preprocess(
+    emptyAsAbsent,
+    z
+      .enum(['true', 'false'], { error: 'deve essere true o false' })
+      .default('false')
+      .transform((value) => value === 'true'),
+  ),
+  SMTP_HOST: z.preprocess(emptyAsAbsent, z.string().min(1).optional()),
+  SMTP_PORT: z.preprocess(emptyAsAbsent, z.coerce.number().int().min(1).max(65535).default(465)),
+  SMTP_USER: z.preprocess(emptyAsAbsent, z.string().min(1).optional()),
+  /** Segreto: non si stampa mai, nemmeno negli errori di configurazione. */
+  SMTP_PASSWORD: z.preprocess(emptyAsAbsent, z.string().min(1).optional()),
+  MAIL_FROM: z.preprocess(emptyAsAbsent, z.email().optional()),
+  MAIL_TO: z.preprocess(emptyAsAbsent, z.email().optional()),
+  /** Indirizzi a cui l'API può scrivere, separati da virgole: `MAIL_TO` deve esserci. */
+  MAIL_ALLOWED_RECIPIENTS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((entry) => entry.trim().toLowerCase())
+        .filter((entry) => entry.length > 0),
+    ),
 });
+
+const MAIL_REQUIRED = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'MAIL_FROM', 'MAIL_TO'] as const;
+
+/** Con la posta accesa servono tutte le variabili e il destinatario deve essere ammesso. */
+function checkMail(config: z.infer<typeof configSchema>, context: z.RefinementCtx): void {
+  if (!config.MAIL_ENABLED) return;
+  const issue = (path: string, message: string) =>
+    context.addIssue({ code: 'custom', path: [path], message });
+  for (const key of MAIL_REQUIRED) {
+    if (config[key] === undefined) issue(key, 'manca, ed è obbligatoria con MAIL_ENABLED=true');
+  }
+  if (config.MAIL_ALLOWED_RECIPIENTS.length === 0) {
+    issue('MAIL_ALLOWED_RECIPIENTS', 'manca, ed è obbligatoria con MAIL_ENABLED=true');
+  } else if (
+    config.MAIL_TO &&
+    !config.MAIL_ALLOWED_RECIPIENTS.includes(config.MAIL_TO.toLowerCase())
+  ) {
+    issue('MAIL_TO', 'non è fra i destinatari ammessi di MAIL_ALLOWED_RECIPIENTS');
+  }
+}
 
 /** Minimi Argon2id di OWASP: 19 MiB di memoria, 2 iterazioni. */
 const PRODUCTION_ARGON2_MIN_KIB = 19456;
@@ -198,6 +244,7 @@ function checkProduction(config: z.infer<typeof configSchema>, context: z.Refine
 /** Con l'indirizzo del servizio di pulizia il gettone è obbligatorio. */
 const checkedSchema = configSchema.superRefine((config, context) => {
   if (config.NODE_ENV === 'production') checkProduction(config, context);
+  checkMail(config, context);
   if (config.SCRUB_SERVICE_URL !== undefined && config.SCRUB_SERVICE_TOKEN === undefined) {
     context.addIssue({
       code: 'custom',
