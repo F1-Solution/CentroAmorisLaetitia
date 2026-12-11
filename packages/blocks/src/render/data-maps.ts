@@ -42,12 +42,16 @@ export interface FormPaymentData {
   readonly url: string | null;
 }
 
+export type FormPrivacyNotice = 'enrollment' | 'membership' | 'contact';
+
 export interface FormData {
   readonly id: string;
   readonly slug: string;
   readonly title: string;
   readonly confirmationMessage: string | null;
   readonly requiresPayment: boolean;
+  /** Quale avviso privacy mostra il modulo (DR-468); senza, quello di iscrizione. */
+  readonly privacyNotice: FormPrivacyNotice;
   readonly fields: readonly FormFieldData[];
   readonly payment: FormPaymentData | null;
   /** Testo del pulsante della sorgente (`submit_text`, `submit_text_processing`). */

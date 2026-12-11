@@ -813,6 +813,15 @@
   padding: 10px 0 0;
 }
 
+/* Avvisi privacy e PayPal (DR-466, DR-470): testo piccolo, senza toccare la griglia dei campi. */
+.blk-form .blk-form-privacy,
+.blk-form .blk-form-paypal {
+  clear: both;
+  margin: 0 0 10px;
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+
 .blk-form[data-origin='wpforms'] button[type='submit'] {
   padding: 10px 15px;
   border: 1px solid #ddd;

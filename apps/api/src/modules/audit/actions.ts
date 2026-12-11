@@ -2,7 +2,7 @@ import { AUTH_ACTIONS } from '../../auth/audit.js';
 
 /**
  * Elenco chiuso delle azioni delle modifiche fatte dall'area amministrativa:
- * le 33 dichiarate con `config.audit` nei moduli, più le tre che `accounts`
+ * le 34 dichiarate con `config.audit` nei moduli, più le tre che `accounts`
  * sceglie a runtime. Una prova confronta l'elenco con i sorgenti.
  */
 export const CHANGE_ACTIONS = [
@@ -32,6 +32,7 @@ export const CHANGE_ACTIONS = [
   'seo.template.update',
   'seo.content.update',
   'setting.update',
+  'form.update',
   'term.create',
   'term.update',
   'term.delete',

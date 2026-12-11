@@ -380,6 +380,7 @@ describe('Form — invio con esito letto dal servizio (DR-108)', () => {
     title: 'Contatti',
     confirmationMessage: 'Grazie, ti risponderemo presto.',
     requiresPayment: false,
+    privacyNotice: 'enrollment',
     fields: [
       {
         id: 'f1',
@@ -668,6 +669,7 @@ describe('Form — resa come WPForms della sorgente (1E-W6, DR-133)', () => {
     title: 'Iscrizione',
     confirmationMessage: null,
     requiresPayment: false,
+    privacyNotice: 'enrollment',
     submitText: 'Invia',
     fields: [
       {
@@ -770,6 +772,7 @@ describe('Form — indirizzo su più righe come WPForms (famiglia C+)', () => {
     title: 'Indirizzo',
     confirmationMessage: null,
     requiresPayment: false,
+    privacyNotice: 'enrollment',
     submitText: 'Invia',
     fields: [
       {
@@ -817,6 +820,7 @@ describe('telefono internazionale — valore inviato (F1, 1E-W7)', () => {
     title: 'Telefono',
     confirmationMessage: 'Grazie.',
     requiresPayment: false,
+    privacyNotice: 'enrollment',
     fields: [
       {
         id: '5',
@@ -896,6 +900,7 @@ describe('telefono internazionale — selettore in italiano (DR-277)', () => {
     title: 'Telefono',
     confirmationMessage: 'Grazie.',
     requiresPayment: false,
+    privacyNotice: 'enrollment',
     fields: [
       {
         id: '6',

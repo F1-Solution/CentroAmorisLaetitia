@@ -56,6 +56,11 @@ import {
   type DiviContactForms,
 } from './diviContactForm.js';
 
+/** Un WPForms il cui titolo comincia per «Adesione» è una domanda di adesione, gli altri sono iscrizioni (DR-468). */
+export function privacyNoticeOfWpform(title: string): 'membership' | 'enrollment' {
+  return /^adesione/i.test(title.trim()) ? 'membership' : 'enrollment';
+}
+
 interface FormRow {
   readonly legacyId: number;
   readonly slug: string;
@@ -127,9 +132,11 @@ async function writeDiviForm(
     requiresPayment: false,
     legacyId: null,
   };
+  // Un modulo di contatto di Divi mostra l'avviso del contatto (DR-468), fissato solo alla creazione.
+  const insertValues = { ...values, privacyNotice: 'contact' as const };
   const [written] = await tx
     .insert(schema.forms)
-    .values({ id: existingId ?? undefined, ...values })
+    .values({ id: existingId ?? undefined, ...insertValues })
     .onConflictDoUpdate({ target: schema.forms.id, set: { ...values, updatedAt: new Date() } })
     .returning({ id: schema.forms.id });
   if (!written) throw new Error('inserimento di forms non ha restituito una riga');
@@ -221,6 +228,8 @@ export const formsStage: Stage = {
             },
             confirmationMessage: parsed.confirmationMessage,
             requiresPayment: parsed.requiresPayment,
+            // Solo alla creazione: la scelta fatta nell'area amministrativa non si riscrive.
+            privacyNotice: privacyNoticeOfWpform(parsed.title || row.postTitle),
             legacyId: row.legacyId,
           })
           .onConflictDoUpdate({

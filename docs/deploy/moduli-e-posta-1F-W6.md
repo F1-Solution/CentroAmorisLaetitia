@@ -1,7 +1,7 @@
 # Moduli, posta e scadenze dei dati — 1F-W6
 
-**Stato:** codice di T2–T6 nel commit `cb3796b` (2026-12-11), non ancora rilasciato. Staging alla
-T9, dopo la chiusura della W5. Avvisi nei moduli e informativa (T7) da fare.
+**Stato:** codice di T2–T6 nel commit `cb3796b` (2026-12-11), T7 a seguire, non ancora rilasciato.
+Staging alla T9, dopo la chiusura della W5. Il testo dell'informativa lo aggiorna il Centro nel CMS.
 
 ## 1. Che cosa cambia per il Centro
 
@@ -16,6 +16,9 @@ T9, dopo la chiusura della W5. Avvisi nei moduli e informativa (T7) da fare.
 | Registro delle operazioni | righe cancellate dopo 6 mesi | DR-465 |
 | Nomi dei media nel registro | non più salvati, resta solo l'identificativo | DR-467 |
 | Registri dei rilasci sul server | cancellati dopo 90 giorni | DR-462 |
+| Avviso privacy nei moduli | testo fisso per tipo (iscrizione, adesione, contatto) con link a `/informativa-privacy/`, nessuna casella | DR-466, DR-468, DR-469 |
+| Tipo di avviso | Impostazioni → Moduli, con il permesso `site.settings.write` | DR-468 |
+| Avviso PayPal | nella conferma, sopra «Vai al pagamento» | DR-470 |
 
 ## 2. Configurazione
 
@@ -25,7 +28,10 @@ mai nel repository: li inserisce il proprietario sul server con HO-077.
 
 ## 3. Ordine di rilascio
 
-1. Immagine API con la migrazione `0014` (permesso `submissions.read`) e la nuova manutenzione.
+1. Immagine API con le migrazioni `0014` (permesso `submissions.read`) e `0015` (tipo di avviso;
+   i moduli senza identificativo della sorgente, cioè quello di Divi, diventano «contatto») e la
+   nuova manutenzione. Ritorno indietro manuale della `0015`, prima di un'immagine precedente:
+   `ALTER TABLE forms DROP COLUMN privacy_notice; DROP TYPE form_privacy_notice;`.
 2. Solo dopo, script dell'agente versione 8: richiede la riga «Scadenze eseguite» che le immagini
    precedenti non stampano.
 3. Posta accesa solo dopo HO-077 e HO-078 e con la conferma dell'invio di prova (T9).
@@ -36,6 +42,8 @@ mai nel repository: li inserisce il proprietario sul server con HO-077.
   «Non ancora tentata» e si legge comunque nella schermata.
 - Con l'invio spento ogni compilazione mostra «Invio spento».
 - Nessun tetto orario alle email oltre al limite di invii del modulo.
+- `PATCH /forms/:id` è raggiungibile anche dall'indirizzo pubblico del sito, come gli invii dei
+  moduli; resta protetta da sessione, CSRF e permesso.
 - Le cancellazioni su richiesta degli interessati restano manuali: il registro delle cancellazioni
   di DR-381 non è ancora assegnato a una wave.
 

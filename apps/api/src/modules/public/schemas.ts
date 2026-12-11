@@ -1,4 +1,4 @@
-import { SEO_SCHEMA_TYPES } from '@amoris/contracts';
+import { SEO_SCHEMA_TYPES, formPrivacyNoticeSchema } from '@amoris/contracts';
 import { z } from 'zod';
 
 /** Un percorso del sito: assoluto, senza schema né dominio. */
@@ -94,6 +94,7 @@ const formSchema = z.object({
   title: z.string(),
   confirmationMessage: z.string().nullable(),
   requiresPayment: z.boolean(),
+  privacyNotice: formPrivacyNoticeSchema,
   fields: z.array(formFieldSchema),
   payment: z.object({ amount: z.number().nullable(), url: z.string().nullable() }).nullable(),
   submitText: z.string().nullable(),

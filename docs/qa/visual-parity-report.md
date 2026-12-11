@@ -413,3 +413,20 @@ il titolo dell'immagine è un attributo non visibile e nessuna pagina mostra un 
 Restano da verificare a vista nel collaudo (T11).
 
 **Stato:** nessuna vista nuova da accettare.
+
+## 16. Difformità introdotte dalla `1F-W6`, in attesa della verifica visiva
+
+Non sono coperte dall'approvazione di DR-210: vanno viste e accettate nominativamente dal Proprietario.
+
+### 16.1 DR-466, DR-468, DR-469, DR-470 — avvisi privacy e PayPal nei moduli (2026-12-11)
+
+**Che cosa cambia.** Ogni modulo mostra, sotto i campi e prima del pulsante, un breve avviso in
+carattere piccolo con il rimando a «Leggi l'informativa privacy» (`/informativa-privacy/`); il
+testo dipende dal «Tipo di avviso privacy» del modulo (iscrizione, adesione, contatto) e non c'è
+alcuna casella di consenso. Nella conferma dopo l'invio, solo nei moduli con pagamento e con il
+link di pagamento, un avviso su PayPal sta sopra «Vai al pagamento». L'avviso del contatto omette
+volutamente la frase sulle informazioni riservate (DR-469, rischio accettato).
+
+**Stato:** difformità **decisa**, voluta e non presente nel sito di partenza; parità **non**
+dichiarata e verifica visiva dell'utente **ancora da fare** sui moduli di iscrizione, adesione e
+contatto, in tutte le viste concordate, e sulla conferma con pagamento.

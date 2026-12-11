@@ -7,6 +7,7 @@ export * from './audit.js';
 export * from './contentAddress.js';
 export * from './contentDeletion.js';
 export * from './errors.js';
+export * from './forms.js';
 export * from './health.js';
 export * from './mediaRules.js';
 export * from './seoSchemaTypes.js';

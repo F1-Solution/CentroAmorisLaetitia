@@ -388,3 +388,72 @@ describe('fase forms — modulo di contatto di Divi (DR-094)', () => {
     }
   });
 });
+
+describe('fase forms — tipo di avviso privacy (DR-468)', () => {
+  const wpform = (id: number, slug: string, title: string): SqlRow => ({
+    ID: id,
+    post_type: 'wpforms',
+    post_status: 'publish',
+    post_name: slug,
+    post_title: title,
+    post_content: formPostContent({
+      title,
+      fields: fieldsOf(NAME_FIELD, EMAIL_FIELD),
+      notifications: notificationsOf(),
+    }),
+  });
+
+  async function run(db: Database, source: ReturnType<typeof fakeSourceReader>) {
+    const runId = await newApplyRunId(db);
+    return runStage(formsStage, {
+      db,
+      storage: fakeObjectStore(),
+      source,
+      runId,
+      mode: 'apply',
+      issues: createIssueSink(db, 'apply', runId),
+      options: OPTIONS,
+    });
+  }
+
+  it('Divi è contatto, «Adesione…» è adesione, gli altri WPForms sono iscrizione', async () => {
+    const fresh = await createTestDatabase('amoris_importer_forms_privacy');
+    try {
+      const source = fakeSourceReader({
+        wp_posts: [
+          DIVI_PAGE,
+          wpform(301, 'adesione-socio', 'Adesione socio sintetico'),
+          wpform(302, 'iscrizione-corso', 'Iscrizione corso sintetico'),
+        ],
+      });
+      const result = await run(fresh.db, source);
+      expect(result.errors).toBe(0);
+      const rows = await fresh.db
+        .select({ slug: schema.forms.slug, notice: schema.forms.privacyNotice })
+        .from(schema.forms);
+      const bySlug = Object.fromEntries(rows.map((r) => [r.slug, r.notice]));
+      expect(Object.values(bySlug)).toHaveLength(3);
+      expect(bySlug['adesione-socio']).toBe('membership');
+      expect(bySlug['iscrizione-corso']).toBe('enrollment');
+      expect(rows.filter((r) => r.notice === 'contact')).toHaveLength(1);
+    } finally {
+      await fresh.teardown();
+    }
+  });
+
+  it('la riesecuzione non sovrascrive la scelta fatta nell’area amministrativa', async () => {
+    const fresh = await createTestDatabase('amoris_importer_forms_privacy_keep');
+    try {
+      const source = fakeSourceReader({
+        wp_posts: [wpform(311, 'iscrizione-corso', 'Iscrizione corso sintetico'), DIVI_PAGE],
+      });
+      await run(fresh.db, source);
+      await fresh.db.update(schema.forms).set({ privacyNotice: 'membership' });
+      await run(fresh.db, source);
+      const rows = await fresh.db.select({ notice: schema.forms.privacyNotice }).from(schema.forms);
+      expect(rows.map((r) => r.notice)).toEqual(['membership', 'membership']);
+    } finally {
+      await fresh.teardown();
+    }
+  });
+});

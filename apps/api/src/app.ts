@@ -48,6 +48,7 @@ import { publicMediaRoutes, publicRoutes } from './modules/public/routes.js';
 import { redirectRoutes } from './modules/redirects/routes.js';
 import { roleRoutes } from './modules/roles/routes.js';
 import { seoRoutes } from './modules/seo/routes.js';
+import { formRoutes } from './modules/forms/routes.js';
 import { settingsRoutes } from './modules/settings/routes.js';
 import { termRoutes } from './modules/terms/routes.js';
 import { auditRoutes } from './modules/audit/routes.js';
@@ -246,6 +247,7 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
         { name: 'account', description: 'Persone e permessi' },
         { name: 'registro', description: 'Registro delle operazioni, di sola lettura' },
         { name: 'compilazioni', description: 'Compilazioni dei moduli, di sola lettura' },
+        { name: 'moduli', description: 'Avviso privacy di ogni modulo' },
         { name: 'pubblico', description: 'Lettura senza accesso, per il sito pubblico' },
       ],
     },
@@ -346,6 +348,7 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
     accountRoutes,
     auditRoutes,
     submissionRoutes,
+    formRoutes,
   );
 
   // Lettura pubblica (DR-104): fuori da ogni area, senza permessi, sola lettura.

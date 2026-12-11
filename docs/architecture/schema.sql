@@ -31,6 +31,7 @@ CREATE TYPE menu_visibility AS ENUM ('public', 'authenticated', 'roles', 'hidden
 CREATE TYPE redirect_kind  AS ENUM ('exact', 'prefix');
 CREATE TYPE redirect_origin AS ENUM ('migration', 'manual', 'automatic');
 CREATE TYPE submission_origin AS ENUM ('migration', 'live');
+CREATE TYPE form_privacy_notice AS ENUM ('enrollment', 'membership', 'contact');
 CREATE TYPE audit_outcome  AS ENUM ('success', 'failure');
 -- Aree dell'area amministrativa (design-system.md §7.2). In Fase 1 sono due: le
 -- altre quattro del §7.1 non si dichiarano, perche' il gate vieta di pianificare
@@ -500,6 +501,8 @@ CREATE TABLE forms (
     -- impedire la pubblicazione di un form che appare funzionante senza
     -- esserlo, finche' D14 non e' decisa (ADR-010 §6).
     requires_payment boolean NOT NULL DEFAULT false,
+    -- Avviso privacy mostrato nel modulo (DR-468).
+    privacy_notice form_privacy_notice NOT NULL DEFAULT 'enrollment',
     legacy_id      bigint,
     created_at     timestamptz NOT NULL DEFAULT now(),
     updated_at     timestamptz NOT NULL DEFAULT now(),

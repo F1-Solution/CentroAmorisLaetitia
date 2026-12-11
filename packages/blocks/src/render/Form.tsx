@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { FormBlock } from '../schema/block';
 import { blockClassName } from './class-name';
-import type { FormData } from './data-maps';
+import type { FormData, FormPrivacyNotice } from './data-maps';
 import { isAllowedUrl } from '../sanitize';
 import { visibleFieldIds, type FieldValue } from '../form/logic';
 import { DiviContactField, diviContactLayout, isDiviContactField } from './DiviContactField';
@@ -30,8 +30,29 @@ interface SubmitError {
   readonly error: { readonly code: string; readonly message: string };
 }
 
+/** Testi fissi dell'avviso privacy per tipo di modulo (DR-466, DR-469). */
+const PRIVACY_NOTICE_TEXT: Readonly<Record<FormPrivacyNotice, string>> = {
+  enrollment:
+    'Il Centro usa i dati richiesti per gestire la tua iscrizione al corso. I campi obbligatori servono per dare seguito alla domanda.',
+  membership:
+    'Il Centro usa i dati richiesti per gestire la tua domanda di adesione. I campi obbligatori servono per dare seguito alla domanda.',
+  contact: 'Il Centro usa i dati che inserisci per rispondere al tuo messaggio.',
+};
+
+/** Avviso prima di PayPal, solo nella conferma con il link di pagamento (DR-470). */
+const PAYPAL_NOTICE =
+  'Prosegui su PayPal per pagare. PayPal tratta i dati del pagamento secondo la propria informativa. Il Centro usa le informazioni della transazione a cui ha accesso per gestire il versamento.';
+
+function PrivacyNotice({ notice }: { readonly notice: FormPrivacyNotice }) {
+  return (
+    <p className="blk-form-privacy">
+      {PRIVACY_NOTICE_TEXT[notice]} <a href="/informativa-privacy/">Leggi l’informativa privacy</a>.
+    </p>
+  );
+}
+
 /**
- * Invio salvato nel database, senza email (DR-108). Campo esca e marca
+ * Invio salvato nel database, poi notifica minima dall'API (DR-463). Campo esca e marca
  * temporale minima (ADR-010 §4.4): nessun captcha di terze parti.
  */
 export function Form({ block, form }: FormComponentProps) {
@@ -102,6 +123,9 @@ export function Form({ block, form }: FormComponentProps) {
         <p className="blk-form-confirmation">
           {success.confirmationMessage || form.confirmationMessage || 'Richiesta inviata.'}
         </p>
+        {success.payment.required && paymentUrl ? (
+          <p className="blk-form-paypal">{PAYPAL_NOTICE}</p>
+        ) : null}
         {success.payment.required ? (
           <p className="blk-form-payment">
             {success.payment.amount !== null ? (
@@ -180,6 +204,7 @@ export function Form({ block, form }: FormComponentProps) {
                 ),
             )}
             {antiSpam}
+            <PrivacyNotice notice={form.privacyNotice} />
             <div className="et_contact_bottom_container">
               <button
                 type="submit"
@@ -216,6 +241,7 @@ export function Form({ block, form }: FormComponentProps) {
           />
         ))}
       {antiSpam}
+      <PrivacyNotice notice={form.privacyNotice} />
       <div className="wpforms-submit-container">
         <button type="submit" className="wpforms-submit" disabled={status === 'sending'}>
           {submitLabel}

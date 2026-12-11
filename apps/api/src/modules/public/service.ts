@@ -1,4 +1,4 @@
-import { SEO_SCHEMA_TYPES, type SeoSchemaType } from '@amoris/contracts';
+import { SEO_SCHEMA_TYPES, type FormPrivacyNotice, type SeoSchemaType } from '@amoris/contracts';
 import { schema, type Database } from '@amoris/db';
 import { and, asc, desc, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import { sanitizeSlideTitle } from '@amoris/blocks/model';
@@ -570,6 +570,7 @@ export interface PublicForm {
   readonly title: string;
   readonly confirmationMessage: string | null;
   readonly requiresPayment: boolean;
+  readonly privacyNotice: FormPrivacyNotice;
   readonly fields: PublicFormField[];
   /**
    * Il rimando di pagamento di DR-039: importo dal campo `payment-single` della
@@ -597,6 +598,7 @@ export async function formsByIds(
       definition: schema.forms.definition,
       confirmationMessage: schema.forms.confirmationMessage,
       requiresPayment: schema.forms.requiresPayment,
+      privacyNotice: schema.forms.privacyNotice,
     })
     .from(schema.forms)
     .where(and(inArray(schema.forms.id, wanted), eq(schema.forms.isActive, true)));
@@ -623,6 +625,7 @@ export async function formsByIds(
       title: row.title,
       confirmationMessage: row.confirmationMessage,
       requiresPayment: row.requiresPayment,
+      privacyNotice: row.privacyNotice,
       // ADR-010 §4.2: ogni tipo noto tranne `payment-single`, che non si rende in Fase 1.
       fields: fields
         .filter((f) => f.type !== 'payment-single')

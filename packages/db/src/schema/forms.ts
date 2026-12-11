@@ -10,7 +10,7 @@ import {
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { submissionOrigin } from './enums.js';
+import { formPrivacyNotice, submissionOrigin } from './enums.js';
 import { bytea } from './types.js';
 
 /**
@@ -34,6 +34,8 @@ export const forms = pgTable(
      * la raccolta più rimando al pagamento, non la parità piena.
      */
     requiresPayment: boolean().notNull().default(false),
+    /** Quale avviso privacy mostra il modulo (DR-468). */
+    privacyNotice: formPrivacyNotice().notNull().default('enrollment'),
     legacyId: bigint({ mode: 'number' }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

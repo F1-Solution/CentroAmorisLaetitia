@@ -29,6 +29,7 @@ interface AreaDefinition {
 /** Sezioni che compaiono solo a chi ha il permesso (DR-464); le altre seguono l'area. */
 export const SECTION_PERMISSION: Readonly<Record<string, string>> = {
   compilazioni: 'submissions.read',
+  moduli: 'site.settings.write',
 };
 
 /**
@@ -80,6 +81,7 @@ export const AREA_DEFINITIONS: Readonly<Record<AreaId, AreaDefinition>> = {
           { id: 'persone', label: 'Persone e permessi', href: '/impostazioni/persone' },
           { id: 'registro', label: 'Registro delle operazioni', href: '/impostazioni/registro' },
           { id: 'compilazioni', label: 'Compilazioni', href: '/impostazioni/compilazioni' },
+          { id: 'moduli', label: 'Moduli', href: '/impostazioni/moduli' },
           { id: 'sito', label: 'Impostazioni del sito', href: '/impostazioni' },
         ],
       },

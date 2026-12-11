@@ -92,8 +92,8 @@ describe('elenco chiuso delle azioni', () => {
         declared.add(match[1] ?? '');
       }
     }
-    // DR-280: più `term.seo.update`; DR-281: più `document.create` e `document.delete`.
-    expect(declared.size).toBe(33);
+    // DR-280: più `term.seo.update`; DR-281: più `document.create` e `document.delete`; DR-468: più `form.update`.
+    expect(declared.size).toBe(34);
     const runtime = ['account.deactivate', 'account.reactivate', 'account.roles'];
     expect([...CHANGE_ACTIONS].sort()).toEqual([...declared, ...runtime].sort());
   });

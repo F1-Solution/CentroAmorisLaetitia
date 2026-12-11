@@ -112,8 +112,14 @@ conformità GDPR. L'agente non vede compilazioni reali né credenziali della pos
 
 ### T7 — Avviso privacy nel modulo e informativa (dopo D352)
 
-- [ ] Avviso breve e link all'informativa in `Form.tsx`; pagina informativa nel CMS secondo il
-  testo approvato; differenza visiva registrata in `visual-parity-report.md`.
+- [x] Avviso breve per tipo di modulo e link a `/informativa-privacy/` in `Form.tsx` (DR-468,
+  DR-469); avviso PayPal nella conferma (DR-470); campo «Tipo di avviso» con migrazione `0015`,
+  import e schermata «Impostazioni → Moduli» (permesso `site.settings.write`, DR-471);
+  differenza visiva in `visual-parity-report.md` §16.1, in attesa della verifica a vista.
+  Revisione separata 2026-12-11: nessun CRITICAL né HIGH; corretti il testo di ripiego silenzioso
+  (tipo ora obbligatorio) e gli spazi iniziali del titolo nel riempimento.
+- [ ] Testo dell'informativa aggiornato dal Centro nel CMS secondo A.1, validato da chi segue la
+  privacy (DR-466).
 
 ### T8 — Verifica, riesame, documenti
 
