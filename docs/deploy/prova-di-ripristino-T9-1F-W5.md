@@ -31,11 +31,14 @@ I passi 3–5 e 10 hanno ciascuno un handoff, scritto quando il passo precedente
 
 Stack d'immagini locale del README §6, costruito dal commit del candidato:
 
-1. Immagini `amoris-<app>:t9` per `web`, `admin`, `api`, `scrub`, `backup`.
+1. Immagini `amoris-<app>:t9` per `web`, `admin`, `api`, `scrub`, `backup`. Le immagini di base sono fissate per digest e devono essere presenti sul PC: `node`, `postgres`, `caddy` e `minio-client` del Dockerfile e del Compose.
 2. File d'ambiente sintetici nella scratchpad dell'agente (mai nel repository), `IMAGE_TAG=t9`,
    `POSTGRES_DB=amoris` come sul server.
 3. Ingresso e stack avviati come al README §6; migrazioni con il servizio `migrate`.
-4. Seme sintetico con `tests/e2e/prepara.ts`, poi `run --rm db-init` (README §6, punto 4).
+4. Seme sintetico scritto direttamente nel database `amoris` migrato al punto 3:
+   `pnpm --filter @amoris/api exec tsx tools/seedSintetico.ts` con `DATABASE_URL` verso
+   `127.0.0.1:<E2E_DB_PORT>/amoris` e `SEED_PASSWORD` generata; poi `run --rm db-init`.
+   `tests/e2e/prepara.ts` non serve qui: lavora solo su `amoris_e2e` e lo ricrea.
 5. Un video MP4 di circa 100 MB generato con `ffmpeg` (sorgente di prova `testsrc`, nessuna
    ripresa reale), caricato dall'area amministrativa come un media qualunque: è il caricamento
    sintetico di N2.

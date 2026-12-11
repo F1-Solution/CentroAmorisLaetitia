@@ -1,6 +1,6 @@
 # HO-073 — Dati reali fuori dallo sviluppo, parte 1: isolamento (DR-450)
 
-**Stato:** 🔄 **§2–§7.3 eseguiti** il 2026-12-11; resta il §7.4 (spazio libero o conferma di BitLocker). Le cancellazioni (§7) hanno richiesto una conferma puntuale
+**Stato:** ✅ **chiuso** il 2026-12-11; §7.4 non necessario (SSD con BitLocker attivo). Le cancellazioni (§7) hanno richiesto una conferma puntuale
 in chat, volume per volume.
 
 **Perché:** il parere MI-06 (domande 4 e 12) chiede di togliere **subito** i dati reali dallo
@@ -194,7 +194,7 @@ di Compose, contenitori collegati), senza aprirne il contenuto:
 
 **Parte 2 (§7), confermata l'11-12-2026** con le quattro frasi del §7 e appendice A, eseguita dall'utente sul PC. Verifica dell'agente subito dopo: `source-private/` e `.reference/` non esistono più; i 38 volumi dell'appendice A e i due `amoris-dev` non esistono più; restano **11** volumi, tutti del gruppo «Altri progetti». §7.3: nessuna copia da cancellare (§6 = 0).
 
-In attesa: §7.4, cioè `cipher /w:C:\work` oppure la conferma che il disco è un SSD con BitLocker attivo.
+Rapporto «HO-073 cancellazioni» dell'utente: §7.1 `False False`; §7.2 i 38 volumi dell'appendice A più i volumi `amoris-dev` (il rapporto ripete `amoris-dev_objects-data` due volte: l'assenza di `amoris-dev_db-data` è confermata dalla verifica dell'agente); §7.3 nessuna copia; §7.4 non serve, SSD con BitLocker attivo.
 
 ## Appendice A — Volumi anonimi da cancellare (§7.2)
 
