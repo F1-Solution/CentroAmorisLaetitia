@@ -590,3 +590,5 @@ PHASE:1F WAVE:1F-W4 STATUS:complete TS:2026-11-09T09:43:27Z
 <!-- 1F-W5 T9 passo 1: immagini di base scaricate per digest, immagini t9 da abe3c58, seme e video sintetico, riferimento-t9.jsonl nella scratchpad; 10 volumi locali nuovi (21), contenitori fermati; procedura §2 precisata. 2026-12-12T00:06:05Z -->
 <!-- Spostamento del repository in C:\Progetti\CentroAmorisLaetitia annunciato da MAESTRO il 2026-12-12: lavoro in pausa; 4 file non committati; file della T9 copiati in %USERPROFILE%\amoris-t9-prova. 2026-12-12T09:46:43Z -->
 <!-- Ripresa in C:\Progetti\CentroAmorisLaetitia: HO-079 §4 staging superato, script versione 9 installato e verificato; produzione ancora su 41fa537, rilascio non ancora confermato; percorsi di ambiente.env corretti. 2026-12-13T12:34:53Z -->
+<!-- 1F-W5 T9: HO-079 rilascio di 0850225 sulla produzione confermato ed eseguito, run 49168010847 verde; in attesa del §4 della produzione. 2026-12-13T21:46:32Z -->
+<!-- 1F-W5 T9: HO-079 §4 della produzione superato, HO-079 chiuso; prossimo HO-080. 2026-12-13T22:09:30Z -->
