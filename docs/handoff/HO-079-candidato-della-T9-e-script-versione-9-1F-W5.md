@@ -1,6 +1,6 @@
 # HO-079 — Candidato della T9 e script dell'agente versione 9 (Fase 1F, W5, T9)
 
-**Stato:** ⏳ **da eseguire** dal 2026-12-11. I due rilasci (§3) sono **deploy**: ciascuno
+**Stato:** 🔄 staging rilasciato e verificato, script versione 9 installato (13-12-2026); resta il rilascio sulla produzione con il suo §4. I due rilasci (§3) sono **deploy**: ciascuno
 richiede una conferma in chat. L'installazione dello script (§5) è la tua approvazione dei nuovi
 comandi (DR-472).
 
@@ -162,4 +162,11 @@ HO-079 script: righe ":0" <sì/no>; versione <numero>.
 
 ## 9. Esito
 
-In attesa.
+2026-12-12: rilascio sullo staging confermato in chat ed eseguito dall'agente, run 48901933346 verde. In attesa: §4 dello staging, poi la conferma della produzione.
+
+2026-12-13: §4 dello staging superato — hash `0850225`, sette servizi running healthy, `db-init` e
+`objects-init` exited 0, health/ready 200, 0 tabelle, registro del rilascio con pool overlaps 0.
+Il §4 della produzione mostra ancora l'hash `41fa537`, con tutti i controlli in regola e 0 tabelle:
+è lo stato di prima del rilascio, perché la conferma della produzione non era ancora arrivata. §5
+fatto: righe `:0` sì, versione 9, confermata dall'agente con `ssh amoris-agente versione`. Resta il
+rilascio sulla produzione (conferma in chat), poi di nuovo il §4 della produzione.

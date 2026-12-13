@@ -37,11 +37,17 @@ Stack d'immagini locale del README §6, costruito dal commit del candidato:
 3. Ingresso e stack avviati come al README §6; migrazioni con il servizio `migrate`.
 4. Seme sintetico scritto direttamente nel database `amoris` migrato al punto 3:
    `pnpm --filter @amoris/api exec tsx tools/seedSintetico.ts` con `DATABASE_URL` verso
-   `127.0.0.1:<E2E_DB_PORT>/amoris` e `SEED_PASSWORD` generata; poi `run --rm db-init`.
+   `127.0.0.1:<E2E_DB_PORT>/amoris`, `SEED_PASSWORD` generata e l'archivio a oggetti dello stack
+   (`S3_ENDPOINT=http://127.0.0.1:<E2E_OBJECTS_PORT>`, `S3_ACCESS_KEY=amoris-api`,
+   `S3_SECRET_KEY` uguale a `S3_API_SECRET_KEY`); poi `run --rm db-init`. Senza archivio il seme
+   si ferma a metà e non si può rilanciare: il database va ricreato e rimigrato.
    `tests/e2e/prepara.ts` non serve qui: lavora solo su `amoris_e2e` e lo ricrea.
 5. Un video MP4 di circa 100 MB generato con `ffmpeg` (sorgente di prova `testsrc`, nessuna
    ripresa reale), caricato dall'area amministrativa come un media qualunque: è il caricamento
-   sintetico di N2.
+   sintetico di N2. Il file deve stare fra 100 MB e `MEDIA_MAX_VIDEO_BYTES` (104.857.600 byte),
+   per esempio 60 secondi di `testsrc`. In locale il caricamento passa da `POST /api/media`
+   attraverso l'ingresso, con l'account sintetico della redazione; il secondo fattore si segna nel
+   database locale come fanno gli e2e. Il progetto Compose locale si chiama `amoris-production`.
 6. Riferimento: `infra/deploy/agente/riferimento.sh` eseguito nel servizio `backup` dello stack
    locale, con lo script sull'ingresso standard:
 

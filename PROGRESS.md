@@ -586,3 +586,7 @@ PHASE:1F WAVE:1F-W4 STATUS:complete TS:2026-11-09T09:43:27Z
 <!-- 1F-W5 T9: commit 0850225 (v9, DR-474, esiti HO-073/077/078) con push; CI verde; stato-fasi aggiornato con i prossimi passi. 2026-12-11T16:34:11Z -->
 <!-- DR-450: HO-073 chiuso, §7.4 non serve (SSD con BitLocker); commit della pagina delle fasi. 2026-12-11T16:37:52Z -->
 <!-- 1F-W5 T9: HO-073 chiuso nel documento; HO-079 e HO-080 scritti; passo 1 fermo per immagini di base assenti (pull da autorizzare); procedura §2 corretta per il seme. 2026-12-11T16:42:08Z -->
+<!-- 1F-W5 T9: commit abe3c58; HO-079 rilascio staging di 0850225 eseguito, run 48901933346 verde; passo 1 in locale in corso. 2026-12-11T23:58:04Z -->
+<!-- 1F-W5 T9 passo 1: immagini di base scaricate per digest, immagini t9 da abe3c58, seme e video sintetico, riferimento-t9.jsonl nella scratchpad; 10 volumi locali nuovi (21), contenitori fermati; procedura §2 precisata. 2026-12-12T00:06:05Z -->
+<!-- Spostamento del repository in C:\Progetti\CentroAmorisLaetitia annunciato da MAESTRO il 2026-12-12: lavoro in pausa; 4 file non committati; file della T9 copiati in %USERPROFILE%\amoris-t9-prova. 2026-12-12T09:46:43Z -->
+<!-- Ripresa in C:\Progetti\CentroAmorisLaetitia: HO-079 §4 staging superato, script versione 9 installato e verificato; produzione ancora su 41fa537, rilascio non ancora confermato; percorsi di ambiente.env corretti. 2026-12-13T12:34:53Z -->
