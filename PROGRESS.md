@@ -597,3 +597,5 @@ PHASE:1F WAVE:1F-W4 STATUS:complete TS:2026-11-09T09:43:27Z
 <!-- 1F-W5 T9: HO-080 §7 token revocato dall'utente, parte 1 chiusa. 2026-12-14T10:44:29Z -->
 <!-- 1F-W5 T9 passo 6: init e backup dello stack locale nel repository di prova, esito ok (dump 111845 byte, oggetti 101248864 byte, 3 oggetti, 14 s); contenitori fermati, volumi 21. 2026-12-14T10:47:28Z -->
 <!-- 1F-W5 T9 passo 7: prova imposta ok (impronta uguale), ripristino prova ok (6 s, sessions_revoked 1), riferimento production uguale a riferimento-t9.jsonl: 40 righe, zero differenze. 2026-12-14T10:59:50Z -->
+<!-- 1F-W5 T9 passo 8: backup vero della produzione sintetica ok (12 s, dump 111827 byte, 3 oggetti 101248864 byte), check ok (9 s). 2026-12-14T11:10:10Z -->
+<!-- 1F-W5 T9 passo 9: ripristino staging dallo snapshot vero ok (7 s, sessions_revoked 0), riferimento staging uguale a riferimento-t9.jsonl: 40 righe, zero differenze. 2026-12-14T11:12:19Z -->
