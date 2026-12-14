@@ -592,3 +592,6 @@ PHASE:1F WAVE:1F-W4 STATUS:complete TS:2026-11-09T09:43:27Z
 <!-- Ripresa in C:\Progetti\CentroAmorisLaetitia: HO-079 §4 staging superato, script versione 9 installato e verificato; produzione ancora su 41fa537, rilascio non ancora confermato; percorsi di ambiente.env corretti. 2026-12-13T12:34:53Z -->
 <!-- 1F-W5 T9: HO-079 rilascio di 0850225 sulla produzione confermato ed eseguito, run 49168010847 verde; in attesa del §4 della produzione. 2026-12-13T21:46:32Z -->
 <!-- 1F-W5 T9: HO-079 §4 della produzione superato, HO-079 chiuso; prossimo HO-080. 2026-12-13T22:09:30Z -->
+<!-- 1F-W5 T9: HO-080 §4 fatto (sotto-account amoris-prova-t9 creato e verificato), §5 impronta letta con l'OpenSSH di Git Bash, in attesa di conferma; pagina delle fasi con le azioni attese dall'utente precisate. 2026-12-14T06:06:33Z -->
+<!-- 1F-W5 T9: HO-080 §5 impronta confermata, §6 chiavi installate, sftp con chiave riuscito, password sostituita; in attesa della revoca del token (§7). 2026-12-14T09:57:40Z -->
+<!-- 1F-W5 T9: HO-080 §7 token revocato dall'utente, parte 1 chiusa. 2026-12-14T10:44:29Z -->

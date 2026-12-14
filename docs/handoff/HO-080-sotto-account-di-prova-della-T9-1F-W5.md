@@ -1,6 +1,6 @@
 # HO-080 — Sotto-account di prova della T9 (Fase 1F, W5, T9)
 
-**Stato:** ⏳ **da eseguire** dopo HO-079: serve lo script versione 9 per `chiavi pubblica`.
+**Stato:** 🔄 parte 1 chiusa il 14-12-2026 (§4–§7, token revocato); resta la cancellazione al passo 12 (§8).
 Si fa in due parti: la creazione (§3–§7, passo 5 della procedura) e la cancellazione alla fine
 della T9 (§8, passo 12). Ogni parte ha il suo token temporaneo e la sua conferma.
 
@@ -52,7 +52,7 @@ Per confermare scrivi in chat: «Confermo il sotto-account di prova».
 
    ```powershell
    $env:AMORIS_HETZNER_API_TOKEN = Read-Host -Prompt 'Token' -MaskInput
-   claude
+   claude -r AMORIS
    ```
 
    Il token resta solo in quella finestra. Non va nel gestore di password, perché si revoca al §7.
@@ -191,4 +191,16 @@ HO-080 fine: token amoris-HO-080-fine revocato il <data>.
 
 ## 11. Esito
 
-In attesa.
+2026-12-14, parte 1 (§2–§6):
+
+- §2: sotto-account confermato in chat.
+- §4: sotto-account creato con cartella `amoris-prova-t9`; SSH ed esterno attivi; Samba, WebDAV e
+  sola lettura disattivi. Il nome DNS del sotto-account è comparso circa 20 s dopo la creazione.
+- §5: `ssh-keyscan` di Windows non negozia lo scambio di chiavi del server, l'agente ha usato
+  l'OpenSSH di Git Bash. Impronta ED25519 uguale a quella pubblicata da Hetzner,
+  confermata in chat.
+- §6: chiave usa e getta del PC e chiave del backup del server installate con `install-ssh-key`;
+  `sftp` con la sola chiave riuscito, anche dopo il cambio; password sostituita (azione `success`)
+  e file della password provvisoria cancellato. Nome utente, server, chiave e `known_hosts` sono in
+  `%USERPROFILE%\amoris-t9-prova\t9\`, fuori dal repository.
+- §7: token `amoris-HO-080` revocato dall'utente il 14-12-2026.
